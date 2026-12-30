@@ -1,15 +1,5 @@
 import "server-only";
-import { existsSync } from "node:fs";
-import path from "node:path";
-
-const PUBLIC = path.join(process.cwd(), "public");
-const has = (p: string) => {
-  try {
-    return existsSync(path.join(PUBLIC, p));
-  } catch {
-    return false;
-  }
-};
+import { publicFileExists as has } from "./public-files";
 
 /**
  * Artwork for an event guide, in priority order:

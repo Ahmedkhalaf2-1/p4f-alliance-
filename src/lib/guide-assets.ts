@@ -1,5 +1,4 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
+import { publicFileExists } from "./public-files";
 
 /**
  * Central artwork registry for event guides. Drop a file at
@@ -82,7 +81,7 @@ export function assetDir(group: AssetGroup) {
 export function assetUrl(group: AssetGroup, key: string): string | null {
   for (const ext of EXT) {
     const rel = `${assetDir(group)}/${key}.${ext}`;
-    if (existsSync(path.join(process.cwd(), "public", rel))) return rel;
+    if (publicFileExists(rel)) return rel;
   }
   return null;
 }
