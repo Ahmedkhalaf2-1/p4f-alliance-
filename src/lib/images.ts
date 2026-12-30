@@ -26,6 +26,11 @@ export function guideImage(slug: string, bannerUrl: string | null): string | nul
 
 export const HERO_DESKTOP = "/images/hero/p4f-hero.webp";
 
+/** Homepage hero video, used automatically while /videos/p4f-hero.mp4 exists. */
+export function heroVideo(): string | null {
+  return has("/videos/p4f-hero.mp4") ? "/videos/p4f-hero.mp4" : null;
+}
+
 /** Separate mobile hero, used automatically once /images/hero/p4f-hero-mobile.webp exists. */
 export function heroMobile(): string | null {
   return has("/images/hero/p4f-hero-mobile.webp") ? "/images/hero/p4f-hero-mobile.webp" : null;

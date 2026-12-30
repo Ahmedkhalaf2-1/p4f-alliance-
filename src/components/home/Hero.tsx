@@ -24,13 +24,13 @@ function Laurel({ flip = false }: { flip?: boolean }) {
   );
 }
 
-type Props = { rank: number | null; tagline: string; mobileImage: string | null; desktopImage: string };
+type Props = { rank: number | null; tagline: string; mobileImage: string | null; desktopImage: string; video?: string | null };
 
 /**
  * Cinematic hero: the supplied P4F artwork (dragon + crimson banner) with
  * real HTML typography over the dark left side.
  */
-export function Hero({ rank, tagline, mobileImage, desktopImage }: Props) {
+export function Hero({ rank, tagline, mobileImage, desktopImage, video }: Props) {
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-bg">
       <picture>
@@ -40,9 +40,24 @@ export function Hero({ rank, tagline, mobileImage, desktopImage }: Props) {
           alt="A turquoise dragon rises over a rain-soaked prison wall beside the crimson P4F banner"
           fetchPriority="high"
           decoding="async"
-          className="hero-drift absolute inset-0 -z-10 size-full object-cover object-[50%_18%] md:object-[50%_32%]"
+          className={`absolute inset-0 -z-10 size-full object-cover object-[50%_18%] md:object-[50%_32%] ${video ? "" : "hero-drift"}`}
         />
       </picture>
+      {/* Background video over the photo; the photo stays as poster, no-JS and reduced-motion fallback. */}
+      {video && (
+        <video
+          aria-hidden
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster={desktopImage}
+          className="hero-video fade-in absolute inset-0 -z-10 size-full object-cover object-[50%_40%]"
+        >
+          <source src={video} type="video/mp4" />
+        </video>
+      )}
       {/* Readability: darken only the typography side and the bottom edge. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-bg via-bg/45 to-transparent md:bg-gradient-to-r md:from-bg/85 md:via-bg/35 md:via-40% md:to-transparent md:to-60%" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-bg/80 to-transparent" />

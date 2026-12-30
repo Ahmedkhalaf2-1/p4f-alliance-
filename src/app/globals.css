@@ -288,6 +288,7 @@
 .rise-3 { animation-delay: 240ms; }
 .rise-4 { animation-delay: 320ms; }
 .fade-in { animation: fade-in 0.35s ease both; }
+@media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
 .hero-drift { animation: drift 18s ease-in-out infinite alternate; }
 .bar-grow { transform-origin: left; animation: grow-x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 [dir="rtl"] .bar-grow, [dir="rtl"].bar-grow { transform-origin: right; }

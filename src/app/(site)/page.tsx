@@ -4,7 +4,7 @@ import { AnnouncementBlock, CodesRow, CommunityRow, GuidesRow, LeadershipRow, Ra
 import { communityLinks } from "@/components/site/CommunityLinkGrid";
 import { effectiveStatus, isActiveStatus } from "@/lib/giftcodes";
 import { formatExact, formatNumber, formatPower } from "@/lib/format";
-import { HERO_DESKTOP, heroMobile } from "@/lib/images";
+import { HERO_DESKTOP, heroMobile, heroVideo } from "@/lib/images";
 import {
   computeTotals,
   getAnnouncements,
@@ -50,7 +50,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero rank={settings.serverRanking} tagline={tagline} desktopImage={HERO_DESKTOP} mobileImage={heroMobile()} />
+      <Hero rank={settings.serverRanking} tagline={tagline} desktopImage={HERO_DESKTOP} mobileImage={heroMobile()} video={heroVideo()} />
       <StatsStrip stats={stats} />
       <GuidesRow guides={featuredGuides} />
       <CodesRow codes={latestCodes} now={now} verified={activeCodes.some((c) => c.status === "VERIFIED_ACTIVE")} reviewedOn={settings.codesReviewedOn} />
