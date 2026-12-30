@@ -1,0 +1,361 @@
+// P4F alliance website — database schema.
+// Every piece of public content is stored here so it can be managed from /admin.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Single-row table (id = 1) holding alliance identity, links and headline stats.
+model SiteSettings {
+  id                     Int       @id @default(1)
+  allianceTag            String    @default("P4F")
+  allianceName           String    @default("")
+  /// Hidden on the site while empty.
+  serverNumber           String    @default("")
+  allianceLevel          Int?
+  levelIsMax             Boolean   @default(false)
+  memberCapacity         Int?
+  language               String    @default("")
+  slogan                 String    @default("")
+  intro                  String    @default("")
+  logoUrl                String?
+  heroImageUrl           String?
+  discordUrl             String?
+  telegramUrl            String?
+  /// Official headline stats (e.g. from the in-game alliance profile).
+  /// Nullable on purpose: unknown values render as "—", never as invented numbers.
+  /// When empty, the site falls back to figures calculated from the roster, labelled as such.
+  totalPower             BigInt?
+  totalMembers           Int?
+  /// Position in the server's alliance power ranking.
+  serverRanking          Int?
+  averagePower           BigInt?
+  statsUpdatedAt         DateTime?
+  /// False when the rankings table is only a partial snapshot (e.g. top 8).
+  rankingsComplete       Boolean   @default(false)
+  communityBlurb         String    @default("")
+  /// Gift code redemption page. Only mark verified after leadership confirms it is the official page.
+  redeemUrl              String?
+  redeemUrlVerified      Boolean   @default(false)
+  /// Server time as a fixed UTC offset in minutes (e.g. -120 = UTC-2). Null = not configured; never assumed.
+  serverUtcOffsetMinutes Int?
+  /// Season the alliance server is currently in. Guides label later-season content against it. Null = not set.
+  currentSeason          Int?
+  /// Gift code page disclosure + redeem help (English / Arabic) and the date sources were reviewed.
+  codesReviewedOn        DateTime?
+  codesNoticeEn          String    @default("")
+  codesNoticeAr          String    @default("")
+  redeemHelpEn           String    @default("")
+  redeemHelpAr           String    @default("")
+  updatedAt              DateTime  @updatedAt
+}
+
+enum MemberRank {
+  R5
+  R4
+  R3
+  R2
+  R1
+}
+
+model Member {
+  id             String         @id @default(cuid())
+  /// In-game nickname exactly as shown (Unicode and case preserved).
+  nickname       String
+  /// Normalised nickname (NFKC, case-folded, collapsed spaces) used only for duplicate detection.
+  nicknameKey    String
+  /// In-game player ID. Optional; never invented.
+  playerId       String?        @unique
+  rank           MemberRank     @default(R1)
+  /// Leadership responsibility, e.g. "War coordinator". Shown on the Leadership page.
+  responsibility String?
+  bio            String?
+  avatarUrl      String?
+  country        String?
+  /// Exact integer power. When `powerApprox` is true the value was read from a
+  /// rounded display (e.g. 37.1M) and is only accurate to that precision.
+  power          BigInt?
+  powerApprox    Boolean        @default(false)
+  hqLevel        Int?
+  active         Boolean        @default(true)
+  /// Private moderation flag (admin only): nickname needs a spelling/decoration check.
+  needsReview    Boolean        @default(false)
+  reviewNote     String?
+  sortOrder      Int            @default(0)
+  /// Last time rank / power / HQ data changed.
+  dataUpdatedAt  DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  playerOfWeek   PlayerOfWeek[]
+
+  @@index([nicknameKey])
+  @@index([rank, sortOrder])
+}
+
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  pinned      Boolean  @default(false)
+  published   Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, publishedAt])
+}
+
+enum EventRecurrence {
+  /// One-off: uses startsAt / endsAt (absolute UTC instants).
+  ONCE
+  /// Every week on `weekdays` (0 = Sunday … 6 = Saturday, server time) at `startTime`.
+  WEEKLY
+  /// Every `intervalDays` days from `anchorDate` (server date) at `startTime`, e.g. 14-day event cycles.
+  CYCLE
+}
+
+/// Calendar entry. Recurring times are stored in SERVER time and converted with
+/// SiteSettings.serverUtcOffsetMinutes, because schedules differ between servers.
+model Event {
+  id              String          @id @default(cuid())
+  title           String
+  description     String?
+  category        String?
+  guideSlug       String?
+  published       Boolean         @default(true)
+  recurrence      EventRecurrence @default(ONCE)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  weekdays        Int[]
+  /// "HH:MM" in server time (recurring events).
+  startTime       String?
+  durationMinutes Int?
+  /// "YYYY-MM-DD" server date of a known occurrence (CYCLE).
+  anchorDate      String?
+  intervalDays    Int?
+  notes           String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([published])
+}
+
+/// How sure we are about a piece of guide information.
+enum InfoConfidence {
+  /// Publisher announcement, patch note or in-game rule text.
+  OFFICIAL
+  /// Game data documented by community sites (not publisher text).
+  REPORTED
+  /// Player strategy / recommendation.
+  COMMUNITY
+  /// P4F leadership orders.
+  ALLIANCE
+}
+
+enum GuideSectionKind {
+  DESCRIPTION
+  OBJECTIVE
+  PARTICIPATION
+  PREPARATION
+  STRATEGY
+  HEROES
+  FORMATIONS
+  RALLY_LEADER
+  RALLY_JOINER
+  MISTAKES
+  REWARDS
+  ALLIANCE
+  SCORING
+  ADVANCED
+  COORDINATION
+  SOURCES
+}
+
+model EventGuide {
+  id        String              @id @default(cuid())
+  slug      String              @unique
+  title     String
+  titleAr   String?
+  summaryAr String?
+  /// Other names used by sources, e.g. "CAGE".
+  aliases   String?
+  /// How the name was verified (official names are rarely published).
+  nameNote  String?
+  category  String?
+  summary   String              @default("")
+  bannerUrl String?
+  /// Built-in artwork variant used when no banner image is set.
+  artwork   String?
+  /// Seasons the guide applies to, e.g. "1,3,5". Empty = not documented.
+  seasons   String              @default("")
+  sources   String[]
+  featured  Boolean             @default(false)
+  published Boolean             @default(true)
+  sortOrder Int                 @default(0)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  sections  EventGuideSection[]
+}
+
+model EventGuideSection {
+  id         String           @id @default(cuid())
+  guideId    String
+  guide      EventGuide       @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  kind       GuideSectionKind
+  confidence InfoConfidence   @default(COMMUNITY)
+  /// Plain text: blank line = paragraph, "## "/"### " heading, "- " bullet, "1. " step, "| a | b |" table,
+  /// "[timeline]" + table, "> [tip|p4f|example|later|unconfirmed|rule|s1] text" callout, "+++ Title" … "+++" expandable block.
+  body       String
+  /// Arabic text of the same section (rendered right-to-left).
+  bodyAr     String?
+  /// Where non-URL information came from, e.g. an alliance announcement screenshot.
+  sourceNote String?
+  sourceUrls String[]
+  sortOrder  Int              @default(0)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([guideId, kind])
+}
+
+enum GiftCodeStatus {
+  /// Confirmed working by leadership with sufficient evidence.
+  VERIFIED_ACTIVE
+  /// Listed as working by community sources, not confirmed by us.
+  REPORTED_ACTIVE
+  /// Sources disagree on whether it still works.
+  DISPUTED
+  /// Listed only by a third-party site.
+  THIRD_PARTY_ONLY
+  UNVERIFIED
+  EXPIRED
+}
+
+/// "Expiring soon" is derived (active code with a known expiry within 72h);
+/// codes whose known expiry has passed are shown as expired automatically.
+model GiftCode {
+  id               String         @id @default(cuid())
+  /// Exact code, case preserved (codes are case-sensitive).
+  code             String         @unique
+  rewards          String         @default("")
+  /// Diamonds a source reports the code gives (not confirmed).
+  reportedDiamonds Int?
+  status           GiftCodeStatus @default(UNVERIFIED)
+  releasedAt       DateTime?
+  expiresAt        DateTime?
+  lastVerifiedAt   DateTime?
+  sourceUrls       String[]
+  notes            String?
+  featured         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model AllianceRanking {
+  id               String   @id @default(cuid())
+  /// Alliance tag, unique per server. Used to match NAP 7 entries and our own alliance.
+  tag              String   @unique
+  name             String?
+  power            BigInt?
+  memberCount      Int?
+  leader           String?
+  logoUrl          String?
+  /// Position confirmed from the official in-game leaderboard. When null the
+  /// site ranks by power automatically.
+  officialPosition Int?
+  dataUpdatedAt    DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+enum NapStatus {
+  ACTIVE
+  PROBATION
+  SUSPENDED
+}
+
+/// Alliances protected by the NAP 7 pact. Chosen by admins (max 7) and managed
+/// independently of rankings; diplomacy does not follow the leaderboard.
+model NapAlliance {
+  id        String    @id @default(cuid())
+  tag       String    @unique
+  name      String?
+  leader    String?
+  logoUrl   String?
+  status    NapStatus @default(ACTIVE)
+  notes     String?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+enum NapRuleCategory {
+  GENERAL
+  EXCEPTIONS
+  KILL_EVENT
+  GATHERING
+  TERRITORY
+  DISPUTES
+}
+
+/// One block of NAP 7 rule text per category, written by admins.
+model NapRule {
+  id        String          @id @default(cuid())
+  category  NapRuleCategory @unique
+  body      String          @default("")
+  updatedAt DateTime        @updatedAt
+}
+
+model PlayerOfWeek {
+  id        String   @id @default(cuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  weekOf    DateTime
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([weekOf])
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  achievedAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  title     String
+  imageUrl  String
+  caption   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+enum LinkPlatform {
+  DISCORD
+  TELEGRAM
+  WHATSAPP
+  YOUTUBE
+  FACEBOOK
+  WEBSITE
+  OTHER
+}
+
+model CommunityLink {
+  id          String       @id @default(cuid())
+  label       String
+  url         String
+  platform    LinkPlatform @default(OTHER)
+  description String?
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+}

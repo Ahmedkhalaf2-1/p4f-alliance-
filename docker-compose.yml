@@ -1,0 +1,36 @@
+# Local development: `docker compose up -d db`
+# Full stack (app + db):  `docker compose --profile app up -d --build`
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: p4f
+      POSTGRES_PASSWORD: p4f_dev_password
+      POSTGRES_DB: p4f
+    ports:
+      - "${DB_PORT:-5434}:5432"
+    volumes:
+      - p4f_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p4f -d p4f"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    profiles: ["app"]
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://p4f:p4f_dev_password@db:5432/p4f?schema=public
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+    ports:
+      - "3000:3000"
+
+volumes:
+  p4f_pgdata:
