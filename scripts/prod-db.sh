@@ -20,7 +20,13 @@ APP_TABLES=(SiteSettings Member Announcement Event EventGuide EventGuideSection 
 
 case "$CMD" in check|migrate|backup|import|counts) ;; *) sed -n '2,8p' "$0"; exit 1 ;; esac
 
+# Optional: a private file holding only the URL (default ~/.p4f-prod-url, chmod 600). Never inside the repo.
+URL_FILE="${PROD_DATABASE_URL_FILE:-$HOME/.p4f-prod-url}"
+if [ -z "${PROD_DATABASE_URL:-}" ] && [ -f "$URL_FILE" ]; then
+  PROD_DATABASE_URL="$(tr -d '\r\n' < "$URL_FILE")"
+fi
 if [ -z "${PROD_DATABASE_URL:-}" ]; then
+  [ -t 0 ] || { echo "No URL: create $URL_FILE (see instructions) or run this in Terminal."; exit 1; }
   printf 'Paste the PRODUCTION database URL (input hidden), then Enter: '
   IFS= read -rs PROD_DATABASE_URL; echo
 fi
