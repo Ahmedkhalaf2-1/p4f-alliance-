@@ -59,11 +59,11 @@ function HeroGroup({ c, block }: { c: GuideCtx; block: { en: string; ar: string 
   if (!keys.length) return null;
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
         {keys.map((k) => {
           const line = lines.find((l) => heroesIn(l.en).includes(k));
           const shared = line && heroesIn(line.en).length > 1;
-          return <HeroCard key={k} k={k} src={c.assets.heroes[k]} note={!shared ? line : null} />;
+          return <HeroCard key={k} k={k} src={c.assets.heroes[k]} note={!shared ? line : null} compact />;
         })}
       </div>
       <ul className="grid gap-1.5">

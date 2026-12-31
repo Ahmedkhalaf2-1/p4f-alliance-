@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useId, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { AlertTriangle, ArrowDown, Check, Copy, ExternalLink, Info, RotateCcw, Save } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { useLang } from "@/components/site/LangScope";
@@ -217,12 +217,30 @@ export function ModeSeg({ value, onChange }: { value: "target" | "inventory"; on
 // ---------- Layout ----------
 export function ToolLayout({ inputs, summary }: { inputs: React.ReactNode; summary: React.ReactNode }) {
   const { t } = useT();
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  // The floating shortcut only shows while the answer is off screen.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: "0px 0px -35% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-4">{inputs}</div>
-      <div id="tool-summary" className="min-w-0 scroll-mt-[84px] space-y-4 lg:sticky lg:top-[150px] lg:self-start">{summary}</div>
-      {/* Mobile: one tap from the inputs to the answer. */}
-      <a href="#tool-summary" className="press fixed bottom-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 font-display text-sm font-extrabold text-[#001314] shadow-[0_8px_24px_rgba(0,229,212,0.25)] ltr:right-4 rtl:left-4 lg:hidden">
+      <div ref={ref} id="tool-summary" className="min-w-0 scroll-mt-[72px] space-y-4 lg:sticky lg:top-[150px] lg:self-start">{summary}</div>
+      {/* Phones/tablets: one tap from the inputs to the answer, floating just above the bottom navigation. */}
+      <a
+        href="#tool-summary"
+        aria-hidden={inView || undefined}
+        tabIndex={inView ? -1 : undefined}
+        className={cn(
+          "press fixed bottom-[calc(var(--nav-h)+12px)] z-30 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 font-display text-sm font-extrabold text-[#001314] shadow-[0_8px_24px_rgba(0,229,212,0.25)] transition-[opacity,transform] duration-200 ltr:right-4 rtl:left-4 lg:hidden",
+          inView && "pointer-events-none translate-y-2 opacity-0",
+        )}
+      >
         <ArrowDown className="size-4" />
         {t("See result", "شوف النتيجة")}
       </a>

@@ -51,16 +51,16 @@ export function Prose({ v, season, className }: { v: L; season: number | null; c
 /** A page section: anchor + icon heading, no surrounding box. */
 export function Block({ id, icon: Icon, title, lead, children, className }: { id?: string; icon?: LucideIcon; title: L; lead?: L | null; children: ReactNode; className?: string }) {
   return (
-    <section id={id} className={cn("scroll-mt-[132px] lg:scroll-mt-[140px]", className)} aria-label={title.en}>
-      <div className="mb-4 flex items-center gap-3">
+    <section id={id} className={cn("scroll-mt-[108px] lg:scroll-mt-[140px]", className)} aria-label={title.en}>
+      <div className="mb-3 flex items-center gap-2.5 lg:mb-4 lg:gap-3">
         {Icon && (
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-(--ev)/12 text-(--ev) ring-1 ring-(--ev)/30 ring-inset">
-            <Icon className="size-[18px]" />
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-(--ev)/12 text-(--ev) ring-1 ring-(--ev)/30 ring-inset lg:size-9">
+            <Icon className="size-4 lg:size-[18px]" />
           </span>
         )}
-        <T v={title} as="h3" className="font-display text-[1.35rem] font-extrabold tracking-tight text-white sm:text-[1.55rem]" />
+        <T v={title} as="h3" className="m-title text-[1.45rem] text-white lg:font-display lg:text-[1.55rem] lg:leading-normal lg:font-extrabold lg:tracking-tight lg:not-italic lg:normal-case" />
       </div>
-      {lead && <T v={lead} as="p" className="-mt-1 mb-5 max-w-[72ch] text-[0.98rem] leading-relaxed text-muted" />}
+      {lead && <T v={lead} as="p" className="-mt-1 mb-4 max-w-[72ch] text-[0.9rem] leading-relaxed text-muted lg:mb-5 lg:text-[0.98rem]" />}
       {children}
     </section>
   );
@@ -76,9 +76,9 @@ export function Steps({ items, className }: { items: L[]; className?: string }) 
   return (
     <ol className={cn("grid gap-3", className)}>
       {items.map((it, i) => (
-        <li key={i} className="flex gap-3.5 rounded-xl bg-surface/70 p-3.5 sm:p-4">
-          <span className="esports w-8 shrink-0 text-[1.6rem] leading-none text-(--ev) tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-          <T v={it} as="div" className="min-w-0 text-[0.97rem] leading-relaxed text-text/90" />
+        <li key={i} className="flex gap-3 rounded-xl bg-surface/70 p-3 lg:gap-3.5 lg:p-4">
+          <span className="esports w-7 shrink-0 text-[1.5rem] leading-none text-(--ev) tabular-nums lg:w-8 lg:text-[1.6rem]">{String(i + 1).padStart(2, "0")}</span>
+          <T v={it} as="div" className="min-w-0 text-[0.92rem] leading-relaxed text-text/90 lg:text-[0.97rem]" />
         </li>
       ))}
     </ol>
@@ -189,8 +189,8 @@ export type SourceLink = { label: L; url: string };
 /** Compact expandable references for the whole guide + the single community notice. */
 export function SourcesBlock({ links, notes }: { links: SourceLink[]; notes: string[] }) {
   return (
-    <section id="sources" aria-label="Sources and references" className="scroll-mt-[140px]">
-      <p className="mb-3 flex gap-2 text-sm leading-relaxed text-dim">
+    <section id="sources" aria-label="Sources and references" className="scroll-mt-[108px] lg:scroll-mt-[140px]">
+      <p className="mb-3 flex gap-2 text-[0.8rem] leading-relaxed text-dim lg:text-sm">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-gold/80" />
         <T
           v={{

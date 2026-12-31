@@ -25,13 +25,13 @@ export default async function GiftCodesPage() {
     <>
       <BannerHero title="Gift Codes" titleAr="أكواد الهدايا" image={banner} position="80% 50%">
         {settings.redeemUrl && (
-          <a href={settings.redeemUrl} target="_blank" rel="noopener noreferrer" className="press inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-5 font-display text-[1.05rem] font-bold text-[#001314] shadow-[0_10px_30px_-12px_rgb(0_229_212/0.8)] hover:bg-accent-2">
-            <Bi as="span" en="Redeem codes" ar="استرداد الأكواد" /> <ArrowUpRight className="size-5" />
+          <a href={settings.redeemUrl} target="_blank" rel="noopener noreferrer" className="press inline-flex h-11 items-center gap-2 rounded-[10px] bg-accent px-4 font-display text-[0.95rem] font-bold text-[#001314] shadow-[0_10px_30px_-12px_rgb(0_229_212/0.8)] hover:bg-accent-2 lg:h-12 lg:rounded-lg lg:px-5 lg:text-[1.05rem]">
+            <Bi as="span" en="Redeem codes" ar="استرداد الأكواد" /> <ArrowUpRight className="size-[18px] rtl:-scale-x-100 lg:size-5" />
           </a>
         )}
         <RedeemDialog helpEn={settings.redeemHelpEn} helpAr={settings.redeemHelpAr} redeemUrl={settings.redeemUrl} verified={settings.redeemUrlVerified} />
       </BannerHero>
-      <Section className="pt-2 pb-14 sm:pt-3">
+      <Section className="pt-1 pb-8 sm:pt-3">
         <GiftCodeCenter codes={codes} computedAt={computedAt.getTime()} art={rewardArt("diamonds")} notice={noticeEn ? { en: noticeEn, ar: noticeAr } : null} />
       </Section>
     </>

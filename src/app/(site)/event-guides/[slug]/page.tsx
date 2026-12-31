@@ -94,14 +94,14 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-(--ev)/70 to-transparent" />
         </div>
-        <div className="mx-auto flex min-h-[300px] max-w-[1400px] flex-col justify-end px-4 pt-6 pb-6 sm:min-h-[380px] sm:px-6 sm:pb-8 lg:min-h-[440px] lg:px-9">
-          <Link href="/event-guides" className="mb-auto inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg bg-bg/60 px-3 text-sm font-semibold text-muted backdrop-blur-sm hover:text-(--ev)">
+        <div className="ar-rtl mx-auto flex min-h-[214px] max-w-[1400px] flex-col justify-end px-4 pt-3 pb-4 sm:min-h-[320px] sm:px-6 sm:pb-8 lg:min-h-[440px] lg:px-9 lg:pt-6">
+          <Link href="/event-guides" className="mb-auto inline-flex min-h-10 w-fit items-center gap-1.5 rounded-lg bg-bg/60 px-2.5 text-[0.8rem] font-semibold text-muted backdrop-blur-sm hover:text-(--ev) lg:min-h-11 lg:px-3 lg:text-sm">
             <ArrowLeft className="size-4 rtl:rotate-180" />
             <Bi as="span" en="All guides" ar="كل الأدلة" />
           </Link>
-          <Bi as="h1" className="esports mt-6 text-[2.6rem] leading-[0.95] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] sm:text-[3.8rem] lg:text-[4.6rem]" en={guide.title} ar={guide.titleAr} />
-          {guide.summary && <T v={{ en: guide.summary, ar: guide.summaryAr }} as="p" className="mt-3 max-w-[58ch] text-[1.02rem] leading-relaxed text-text/90 sm:text-[1.15rem]" />}
-          <ul className="mt-5 flex flex-wrap gap-2">
+          <Bi as="h1" className="esports mt-4 text-[2.3rem] leading-[0.95] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] md:text-[3.4rem] lg:mt-6 lg:text-[4.6rem]" en={guide.title} ar={guide.titleAr} />
+          {guide.summary && <T v={{ en: guide.summary, ar: guide.summaryAr }} as="p" className="mt-2 line-clamp-3 max-w-[58ch] text-[0.9rem] leading-relaxed text-text/90 lg:mt-3 lg:line-clamp-none lg:text-[1.15rem]" />}
+          <ul className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:mt-5 lg:gap-2">
             {season != null && (
               <Chip icon={<ShieldCheck className="size-3.5 text-ok" />}>
                 <T v={{ en: `Our server: Season ${season}`, ar: `سيرفرنا: الموسم ${season}` }} />
@@ -121,13 +121,18 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
 
       <SectionNav items={nav} />
 
-      <div className="mx-auto max-w-[1400px] space-y-14 px-4 py-8 sm:px-6 sm:py-10 lg:space-y-16 lg:px-9">
+      <div className="ar-rtl mx-auto max-w-[1400px] space-y-9 px-4 py-5 sm:space-y-12 sm:px-6 sm:py-10 lg:space-y-16 lg:px-9">
         <View c={c} />
 
         {related.length > 0 && (
           <section aria-label="Related events">
-            <Bi as="h2" className="mb-4 font-display text-[1.35rem] font-extrabold text-white" en="More event guides" ar="أدلة إيفنتات تانية" />
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Bi as="h2" className="m-title mb-3 text-[1.45rem] text-white lg:mb-4 lg:font-display lg:text-[1.35rem] lg:leading-normal lg:font-extrabold lg:not-italic lg:normal-case" en="More event guides" ar="أدلة إيفنتات تانية" />
+            <div className="rail -mx-4 scroll-px-4 gap-2.5 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:hidden">
+              {related.map((g) => (
+                <EventCard key={g.id} variant="rail" slug={g.slug} href={`/event-guides/${g.slug}`} title={g.title} titleAr={g.titleAr} image={g.image} sizes="(min-width:640px) 46vw, 82vw" className="w-[80%] sm:w-[46%] md:w-[38%]" />
+              ))}
+            </div>
+            <div className="hidden gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
               {related.map((g) => (
                 <EventCard key={g.id} slug={g.slug} href={`/event-guides/${g.slug}`} title={g.title} titleAr={g.titleAr} image={g.image} />
               ))}
@@ -143,7 +148,7 @@ async function GuideContent({ params }: { params: Promise<{ slug: string }> }) {
 
 function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <li className="inline-flex min-h-8 items-center gap-1.5 rounded-md bg-bg/70 px-2.5 py-1 text-[0.82rem] font-semibold text-text/90 ring-1 ring-white/10 backdrop-blur-sm ring-inset">
+    <li className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md bg-bg/70 px-2.5 py-1 text-[0.75rem] font-semibold whitespace-nowrap text-text/90 ring-1 ring-white/10 backdrop-blur-sm ring-inset sm:shrink sm:whitespace-normal lg:text-[0.82rem]">
       {icon}
       {children}
     </li>
@@ -153,7 +158,7 @@ function Chip({ icon, children }: { icon: React.ReactNode; children: React.React
 function GuideSkeleton() {
   return (
     <div className="animate-pulse">
-      <div className="h-[300px] bg-surface sm:h-[380px] lg:h-[440px]" />
+      <div className="h-[214px] bg-surface sm:h-[320px] lg:h-[440px]" />
       <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-10 sm:px-6 lg:px-9">
         <div className="h-10 w-2/3 rounded bg-metal" />
         <div className="h-64 w-full rounded-xl bg-surface" />

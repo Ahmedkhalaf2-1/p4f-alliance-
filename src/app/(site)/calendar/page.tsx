@@ -13,6 +13,7 @@ export default async function CalendarPage() {
       <PageHeader
         kicker="Operations"
         title="Event Calendar"
+        titleAr="تقويم الإيفنتات"
         description="Our server's schedule, converted to your local time. Event times differ between servers, so this calendar is configured for P4F's server only."
       />
       <Section>

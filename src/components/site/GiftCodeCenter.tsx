@@ -46,7 +46,7 @@ function Sources({ rows, notice }: { rows: Row[]; notice: string | null }) {
 
 function Grid({ rows, now, art, tone, toggle }: { rows: Row[]; now: number; art: string | null; tone: CardTone; toggle: (code: string) => void }) {
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
       {rows.map(({ c, u }) => (
         <GiftCodeCard key={c.id} code={c} now={now} art={art} tone={tone} used={u} onToggleUsed={() => toggle(c.code)} />
       ))}
@@ -57,14 +57,14 @@ function Grid({ rows, now, art, tone, toggle }: { rows: Row[]; now: number; art:
 function Fold({ icon: Icon, tone, title, count, open, children }: { icon: typeof Info; tone: "amber" | "red"; title: string; count: number; open?: boolean; children: React.ReactNode }) {
   return (
     <details open={open} className={cn("group rounded-xl border", tone === "amber" ? "border-gold/45 bg-gold/[0.03]" : "border-danger/30 bg-danger/[0.03]")}>
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden">
-        <Icon className={cn("size-6 shrink-0", tone === "amber" ? "text-gold" : "text-[#ff6b7a]")} />
-        <span className="flex-1 font-display text-[1.1rem] font-extrabold text-white sm:text-[1.2rem]">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-3.5 py-2.5 lg:min-h-14 lg:px-6 lg:py-3 [&::-webkit-details-marker]:hidden">
+        <Icon className={cn("size-5 shrink-0 lg:size-6", tone === "amber" ? "text-gold" : "text-[#ff6b7a]")} />
+        <span className="flex-1 font-display text-[0.98rem] font-extrabold text-white lg:text-[1.2rem]">
           {title} ({count})
         </span>
         <ChevronDown className="size-5 text-muted transition-transform duration-300 group-open:rotate-180" />
       </summary>
-      <div className="px-3 pb-4 sm:px-5">{children}</div>
+      <div className="px-2.5 pb-3 lg:px-5 lg:pb-4">{children}</div>
     </details>
   );
 }
@@ -115,13 +115,13 @@ export function GiftCodeCenter({ codes, computedAt, art, notice }: { codes: Gift
   const noticeText = notice ? (ar ? notice.ar || notice.en : notice.en) : null;
 
   const head = (title: string, sub: string | null, rowsForSources: Row[]) => (
-    <div className="mb-4 flex items-end justify-between gap-4">
+    <div className="mb-3 flex items-end justify-between gap-4 lg:mb-4">
       <div className="min-w-0">
-        <h2 className="font-display text-[1.6rem] leading-tight font-extrabold text-white sm:text-[2rem]">{title}</h2>
-        {sub && <p className="mt-1 text-[0.98rem] text-muted sm:text-[1.05rem]">{sub}</p>}
+        <h2 className="m-title text-[1.5rem] text-white lg:font-display lg:text-[2rem] lg:leading-tight lg:font-extrabold lg:not-italic lg:normal-case">{title}</h2>
+        {sub && <p className="mt-1 text-[0.8rem] text-muted lg:text-[1.05rem]">{sub}</p>}
       </div>
       {rowsForSources.some((r) => r.c.sourceUrls.length) && (
-        <button type="button" aria-expanded={src} onClick={() => setSrc((v) => !v)} className="min-h-11 shrink-0 font-display text-[1.05rem] font-bold text-accent underline decoration-2 underline-offset-[6px] hover:text-accent-2">
+        <button type="button" aria-expanded={src} onClick={() => setSrc((v) => !v)} className="min-h-11 shrink-0 font-display text-[0.9rem] font-bold text-accent underline decoration-2 underline-offset-[6px] hover:text-accent-2 lg:text-[1.05rem]">
           {ar ? "المصادر" : "Sources"}
         </button>
       )}
@@ -133,8 +133,8 @@ export function GiftCodeCenter({ codes, computedAt, art, notice }: { codes: Gift
   return (
     <div dir={ar ? "rtl" : "ltr"} lang={lang}>
       {/* Filter navigation + search */}
-      <div className="mb-7 flex flex-col-reverse gap-3 border-b border-metal-2/70 md:flex-row md:items-end md:justify-between md:gap-6">
-        <div role="tablist" aria-label="Filter codes" className="-mx-4 -mb-px flex overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
+      <div className="mb-4 flex flex-col-reverse gap-2 border-b border-metal-2/70 md:flex-row md:items-end md:justify-between md:gap-6 lg:mb-7">
+        <div role="tablist" aria-label="Filter codes" className="-mx-4 -mb-px flex overflow-x-auto px-3 [scrollbar-width:none] md:mx-0 md:px-0">
           {FILTERS.map((f) => {
             const on = filter === f.key;
             return (
@@ -144,29 +144,29 @@ export function GiftCodeCenter({ codes, computedAt, art, notice }: { codes: Gift
                 role="tab"
                 aria-selected={on}
                 onClick={() => setFilter(f.key)}
-                className={cn("relative flex h-14 shrink-0 items-center gap-2.5 px-3 font-display text-[1.05rem] font-bold whitespace-nowrap transition-colors sm:px-5 sm:text-[1.12rem]", on ? "text-accent" : "text-text/90 hover:text-white")}
+                className={cn("relative flex h-12 shrink-0 items-center gap-2 px-2.5 font-display text-[0.92rem] font-bold whitespace-nowrap transition-colors lg:h-14 lg:gap-2.5 lg:px-5 lg:text-[1.12rem]", on ? "text-accent" : "text-text/90 hover:text-white", !on && f.key !== "all" && counts[f.key] === 0 && "max-lg:hidden")}
               >
                 {ar ? f.ar : f.en}
-                <span className={cn("rounded-md px-1.5 py-0.5 text-[0.85rem] font-bold tabular-nums", on ? "bg-accent/15 text-accent ring-1 ring-accent/40 ring-inset" : "bg-white/[0.07] text-text/80")}>{counts[f.key]}</span>
+                <span className={cn("rounded-md px-1.5 py-0.5 text-[0.75rem] font-bold tabular-nums lg:text-[0.85rem]", on ? "bg-accent/15 text-accent ring-1 ring-accent/40 ring-inset" : "bg-white/[0.07] text-text/80")}>{counts[f.key]}</span>
                 <span aria-hidden className={cn("absolute inset-x-1 bottom-0 h-[3px] rounded-full bg-accent transition-transform duration-300", on ? "scale-x-100" : "scale-x-0")} />
               </button>
             );
           })}
         </div>
-        <label className="relative md:mb-2.5 md:w-[390px]">
+        <label className="relative md:mb-2.5 md:w-[340px] lg:w-[390px]">
           <span className="sr-only">Search codes</span>
-          <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted lg:start-4 lg:size-5" />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={ar ? "ابحث في الأكواد" : "Search codes"}
-            className="h-12 w-full rounded-lg border border-metal-2 bg-surface/50 ps-12 pe-4 text-[1rem] text-text placeholder:text-muted focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 w-full rounded-[10px] border border-metal-2 bg-surface/50 ps-11 pe-4 text-[0.95rem] text-text placeholder:text-muted focus:border-accent focus:outline-none lg:h-12 lg:rounded-lg lg:ps-12 lg:text-[1rem] [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
       </div>
 
-      <div key={filter} className="roster-in space-y-6">
+      <div key={filter} className="roster-in space-y-4 lg:space-y-6">
         {(filter === "all" || filter === "reported") && (
           <section>
             {primary.length ? (
@@ -185,8 +185,8 @@ export function GiftCodeCenter({ codes, computedAt, art, notice }: { codes: Gift
                 <Grid rows={verified} now={now} art={art} tone="reported" toggle={toggle} />
                 {verified.length > 0 && reported.length > 0 && <p className="mt-5 mb-2 text-sm font-bold text-muted">{ar ? "منشورة من المجتمع · مش متأكدة" : "Community reported · not verified by P4F"}</p>}
                 <Grid rows={reported} now={now} art={art} tone="reported" toggle={toggle} />
-                <p className="mt-4 flex items-center gap-3 text-[1rem] text-text/85">
-                  <span className="grid size-8 place-items-center rounded-full border-2 border-text/70">
+                <p className="mt-3 flex items-center gap-2.5 text-[0.85rem] text-text/85 lg:mt-4 lg:gap-3 lg:text-[1rem]">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-text/70 lg:size-8">
                     <Check className="size-4" strokeWidth={2.4} />
                   </span>
                   {ar ? "علّم الكود مستخدم على الجهاز ده" : "Mark as used on this device"}

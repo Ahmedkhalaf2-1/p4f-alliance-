@@ -159,7 +159,7 @@ export function GorillaHub({
           ref={strip}
           role="radiogroup"
           aria-labelledby={`${uid}-pick`}
-          className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:pb-0"
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:gap-2.5 sm:px-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
         >
           {bosses.map((b, i) => {
             const on = i === sel;
@@ -177,7 +177,7 @@ export function GorillaHub({
                 onClick={() => setSel(i)}
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
-                  "group relative w-[104px] shrink-0 snap-start overflow-hidden rounded-xl bg-surface text-start transition-[transform,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ev) sm:w-[120px] lg:w-auto",
+                  "group relative w-[88px] shrink-0 snap-start overflow-hidden rounded-xl bg-surface text-start transition-[transform,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ev) sm:w-[120px] lg:w-auto",
                   on ? "shadow-[0_0_0_2px_var(--ev),0_10px_30px_-12px_var(--ev-glow)]" : "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)] hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ev)_45%,transparent),0_8px_24px_-14px_var(--ev-glow)]",
                 )}
               >
@@ -201,23 +201,23 @@ export function GorillaHub({
       {/* Featured boss + calculator */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="relative overflow-hidden rounded-2xl bg-surface">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[180px_minmax(0,1fr)] sm:p-5 lg:grid-cols-1 xl:grid-cols-[200px_minmax(0,1fr)]">
-            <span className="relative mx-auto block aspect-square w-40 overflow-hidden rounded-xl sm:w-full lg:w-52 xl:w-full">
+          <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 p-3.5 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4 sm:p-5 lg:grid-cols-1 xl:grid-cols-[200px_minmax(0,1fr)]">
+            <span className="relative mx-auto block aspect-square w-full self-start overflow-hidden rounded-xl lg:w-52 lg:self-auto xl:w-full">
               {art[boss.key] ? (
                 <Image key={boss.key} src={art[boss.key]!} alt={boss.name.en} fill sizes="220px" className="roster-in object-cover" />
               ) : (
                 <span key={boss.key} className="roster-in absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_40%,color-mix(in_oklab,var(--ev)_32%,transparent),transparent_68%),linear-gradient(160deg,#152f40,#06131c)]">
-                  <Icon className="size-20 text-(--ev) drop-shadow-[0_0_18px_var(--ev)]" strokeWidth={1.4} />
+                  <Icon className="size-12 text-(--ev) drop-shadow-[0_0_18px_var(--ev)] sm:size-20" strokeWidth={1.4} />
                 </span>
               )}
             </span>
             <div className="min-w-0">
-              <h3 className="esports text-[2rem] leading-none text-white">{L(boss.name)}</h3>
-              <div className="mt-3 rounded-lg bg-(--ev2)/10 px-3 py-2.5">
+              <h3 className="esports text-[1.7rem] leading-none text-white lg:text-[2rem]">{L(boss.name)}</h3>
+              <div className="mt-2 rounded-lg bg-(--ev2)/10 px-3 py-2 lg:mt-3 lg:py-2.5">
                 <p className="text-[0.72rem] font-bold tracking-wide text-(--ev2)/80 uppercase">{t.bonus}</p>
                 <p className="font-display text-[1.05rem] font-bold text-(--ev2)">{L(boss.bonus)}</p>
               </div>
-              <p className="mt-3 text-[0.72rem] font-bold tracking-wide text-dim uppercase">{t.ratio}</p>
+              <p className="mt-2 text-[0.72rem] font-bold tracking-wide text-dim uppercase lg:mt-3">{t.ratio}</p>
               <p dir="ltr" className="flex items-baseline gap-1 font-display text-[1.6rem] font-extrabold text-white tabular-nums">
                 {boss.pct.map((p, i) => (
                   <span key={i} className={TROOP_STYLE[TROOP_ORDER[i]].text}>
@@ -254,9 +254,9 @@ export function GorillaHub({
               onChange={(e) => setRaw(e.target.value.replace(/[^\d,\s]/g, "").slice(0, 12))}
               onBlur={() => total && setRaw(fmt(total))}
               aria-describedby={`${uid}-caph`}
-              className="h-14 min-w-0 flex-1 rounded-xl bg-bg px-4 font-display text-[1.8rem] font-extrabold text-white tabular-nums ring-1 ring-metal-2 outline-none ring-inset focus:ring-2 focus:ring-(--ev)"
+              className="h-12 min-w-0 flex-1 rounded-xl bg-bg px-4 font-display text-[1.5rem] font-extrabold lg:h-14 lg:text-[1.8rem] text-white tabular-nums ring-1 ring-metal-2 outline-none ring-inset focus:ring-2 focus:ring-(--ev)"
             />
-            <button type="button" onClick={reset} aria-label={t.reset} title={t.reset} className="grid size-14 shrink-0 place-items-center rounded-xl bg-bg text-muted ring-1 ring-metal-2 ring-inset hover:text-white active:scale-95">
+            <button type="button" onClick={reset} aria-label={t.reset} title={t.reset} className="grid size-12 shrink-0 place-items-center rounded-xl bg-bg text-muted lg:size-14 ring-1 ring-metal-2 ring-inset hover:text-white active:scale-95">
               <RotateCcw className="size-5" />
             </button>
           </div>

@@ -32,12 +32,14 @@ export default async function ToolsPage() {
     <div style={turq}>
       <PageHeader
         title="Tools"
+        titleAr="الأدوات"
         description="Progression calculators that run in your browser. Nothing to sign in to, nothing stored on the server."
+        descriptionAr="حاسبات تطوير بتشتغل في المتصفح. من غير تسجيل دخول، ومفيش حاجة بتتخزن على السيرفر."
         image={banner ?? "/images/hero/p4f-hero.webp"}
         showcase={!!banner}
-        heightClass="min-h-[200px] sm:min-h-[260px]"
+        heightClass="min-h-[130px] sm:min-h-[220px] lg:min-h-[260px]"
       />
-      <Section className="pt-6 pb-14">
+      <Section className="pt-3 pb-8 sm:pt-6">
         <Suspense>
           <ToolsWorkspace
             season={settings.currentSeason}

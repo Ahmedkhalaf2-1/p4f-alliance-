@@ -17,10 +17,10 @@ export function BannerHero({ title, titleAr, image, position = "70% 50%", childr
       )}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/70 via-35% to-transparent to-70% rtl:bg-gradient-to-l" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-bg to-transparent" />
-      <Container className="flex min-h-[200px] flex-col justify-center py-8 sm:min-h-[250px] lg:min-h-[270px]">
-        <p className="esports text-[0.95rem] tracking-[0.2em] text-accent sm:text-lg">LANDS OF JAIL</p>
-        <Bi as="h1" en={title} ar={titleAr} className="esports mt-1 text-[2.5rem] leading-[0.95] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)] sm:text-[3.6rem] lg:text-[4rem]" />
-        {children && <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">{children}</div>}
+      <Container className="ar-rtl flex min-h-[150px] flex-col justify-end py-4 sm:min-h-[220px] sm:justify-center sm:py-8 lg:min-h-[270px]">
+        <p className="esports text-[0.72rem] tracking-[0.2em] text-accent lg:text-lg">LANDS OF JAIL</p>
+        <Bi as="h1" en={title} ar={titleAr} className="esports mt-1 text-[2.3rem] leading-[0.95] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)] md:text-[3.2rem] lg:text-[4rem]" />
+        {children && <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 lg:mt-5 lg:gap-x-6 lg:gap-y-3">{children}</div>}
       </Container>
     </header>
   );

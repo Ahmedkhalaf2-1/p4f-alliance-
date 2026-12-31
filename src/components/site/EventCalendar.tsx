@@ -67,10 +67,10 @@ function CalendarBody({ events, offset, now }: { events: ScheduleEvent[]; offset
   const off = offset ?? 0;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 lg:space-y-10">
       {/* Clocks + next event */}
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
-        <Panel className="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid gap-3 lg:grid-cols-[1fr_1.3fr] lg:gap-5">
+        <Panel className="grid grid-cols-2 gap-3 p-4 lg:grid-cols-1 lg:gap-5 lg:p-6">
           <Clock2
             icon={<Server className="size-4" />}
             label={offset == null ? "Server time" : `Server time · ${formatOffset(offset)}`}
@@ -85,7 +85,8 @@ function CalendarBody({ events, offset, now }: { events: ScheduleEvent[]; offset
             date={live == null ? null : fmtLocal(now, { weekday: "long", day: "numeric", month: "short" })}
           />
         </Panel>
-        <Panel className="relative overflow-hidden p-6 sm:p-8">
+        {/* With no schedule at all, phones show one empty state below instead of two. */}
+        <Panel className={cn("relative overflow-hidden p-4 sm:p-8 lg:p-6 xl:p-8", !events.length && "max-lg:hidden")}>
           <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-accent" />
           <p className="font-display font-semibold mb-4 flex items-center gap-2 text-xs text-accent">
             <Clock className="size-4" /> Next event
@@ -150,9 +151,15 @@ function CalendarBody({ events, offset, now }: { events: ScheduleEvent[]; offset
         </section>
       )}
 
+      {!events.length && (
+        <div className="lg:hidden">
+          <EmptyState compact title="No events scheduled" message="The schedule will appear here once leadership configures it for our server." />
+        </div>
+      )}
+
       {/* Upcoming */}
-      <section aria-labelledby="up-h">
-        <h2 id="up-h" className="mb-4 font-display text-2xl font-extrabold text-white sm:text-3xl">
+      <section aria-labelledby="up-h" className={cn(!events.length && "max-lg:hidden")}>
+        <h2 id="up-h" className="mb-3 font-display text-[1.4rem] font-extrabold text-white sm:text-3xl lg:mb-4">
           Upcoming <span className="font-display font-semibold align-middle text-xs text-dim">next 30 days</span>
         </h2>
         {upcoming.length ? (
@@ -230,11 +237,11 @@ function CalendarBody({ events, offset, now }: { events: ScheduleEvent[]; offset
 function Clock2({ icon, label, time, date, empty }: { icon: React.ReactNode; label: string; time: string | null; date: string | null; empty?: string }) {
   return (
     <div>
-      <p className="font-display font-semibold mb-1 flex items-center gap-2 text-xs text-muted">
+      <p className="font-display font-semibold mb-1 flex items-center gap-1.5 text-[0.7rem] text-muted lg:gap-2 lg:text-xs">
         {icon} {label}
       </p>
-      <p className="font-display text-4xl font-bold tabular-nums text-text sm:text-5xl">{empty ?? time ?? "--:--:--"}</p>
-      <p className="text-xs text-dim">{empty ? "Set by leadership in the admin panel" : (date ?? "\u00a0")}</p>
+      <p className={cn("font-display font-bold text-text tabular-nums lg:text-5xl lg:leading-none", empty ? "text-[1.15rem] leading-tight sm:text-3xl" : "text-[1.7rem] min-[400px]:text-[2rem] sm:text-5xl")}>{empty ?? time ?? "--:--:--"}</p>
+      <p className="text-[0.7rem] text-dim lg:text-xs">{empty ? "Set by leadership in the admin panel" : (date ?? "\u00a0")}</p>
     </div>
   );
 }

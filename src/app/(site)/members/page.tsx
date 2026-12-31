@@ -40,9 +40,39 @@ export default async function MembersPage() {
 
   return (
     <>
-      <PageHeader title="Alliance Members" image="/images/members-banner.webp" showcase imagePosition="50% 12%" heightClass="min-h-[200px] sm:min-h-[300px] lg:min-h-[380px]">
+      <PageHeader
+        title="Alliance Members"
+        titleAr="أعضاء التحالف"
+        image="/images/members-banner.webp"
+        showcase
+        imagePosition="50% 12%"
+        heightClass="min-h-[132px] sm:min-h-[220px] lg:min-h-[380px]"
+        sub={
+          <p className="mt-1 flex flex-wrap gap-x-4 text-[0.72rem] text-[#a6b9c5] lg:hidden">
+            {summary.map((s) => {
+              const short = s.label.en === "Members" ? { en: "members", ar: "عضو" } : s.label.en === "Alliance Power" ? { en: "power", ar: "قوة" } : { en: "level", ar: "مستوى" };
+              return (
+                <span key={s.label.en} title={s.title}>
+                  <b className="font-bold text-text tabular-nums">{s.value}</b> <span className="lang-en">{short.en}</span>
+                  <span className="lang-ar" lang="ar">
+                    {short.ar}
+                  </span>
+                </span>
+              );
+            })}
+            {lastUpdated && (
+              <span title="Member power is read from in-game screenshots and rounded to 0.1M">
+                <span className="lang-en">Updated {formatDate(lastUpdated)}</span>
+                <span className="lang-ar" lang="ar">
+                  آخر تحديث {formatDate(lastUpdated)}
+                </span>
+              </span>
+            )}
+          </p>
+        }
+      >
         {lastUpdated && (
-          <p className="w-fit rounded-md bg-bg/80 px-2 py-0.5 text-sm text-muted backdrop-blur-sm" title="Member power is read from in-game screenshots and rounded to 0.1M">
+          <p className="hidden w-fit rounded-md bg-bg/80 px-2 py-0.5 text-sm text-muted backdrop-blur-sm lg:block" title="Member power is read from in-game screenshots and rounded to 0.1M">
             Updated {formatDate(lastUpdated)}
           </p>
         )}

@@ -41,15 +41,15 @@ export function LangScope({ children, className }: { children: React.ReactNode; 
   );
 }
 
-export function LangToggle({ className }: { className?: string }) {
+export function LangToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
   const { lang, setLang } = useContext(Ctx);
   return (
     <div role="group" aria-label="Language" className={cn("inline-flex items-center gap-1 rounded-lg bg-bg/70 p-1 ring-1 ring-inset ring-metal", className)}>
-      <Languages className="mx-1.5 size-4 text-dim" aria-hidden />
+      {!compact && <Languages className="mx-1.5 size-4 text-dim" aria-hidden />}
       {(
         [
-          ["en", "English", "en", "ltr"],
-          ["ar", "العربية", "ar", "rtl"],
+          ["en", compact ? "EN" : "English", "en", "ltr"],
+          ["ar", compact ? "عربي" : "العربية", "ar", "rtl"],
         ] as const
       ).map(([id, label, l, dir]) => (
         <button
@@ -59,7 +59,7 @@ export function LangToggle({ className }: { className?: string }) {
           dir={dir}
           aria-pressed={lang === id}
           onClick={() => setLang(id)}
-          className={cn("rounded-md px-3 py-1.5 text-sm font-semibold transition-colors", lang === id ? "bg-accent text-[#001314]" : "text-muted hover:text-text")}
+          className={cn("rounded-md px-3 py-1.5 text-sm font-semibold transition-colors", compact && "min-h-9 min-w-11", lang === id ? "bg-accent text-[#001314]" : "text-muted hover:text-text")}
         >
           {label}
         </button>

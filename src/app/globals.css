@@ -234,7 +234,7 @@
 
 /* ---------- bilingual content (English default, Arabic RTL) ---------- */
 :lang(ar) {
-  font-family: var(--font-arabic), var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-ar), var(--font-inter), system-ui, sans-serif;
   letter-spacing: 0;
 }
 [data-lang="en"] .lang-ar,
@@ -300,4 +300,103 @@
 }
 .roster-in {
   animation: roster-in 0.32s ease-out;
+}
+
+/* ---------------------------------------------- mobile app shell (< 1024px) */
+/* Desktop (lg and up) is untouched: every rule here sits behind the mobile media query or
+   only defines variables whose desktop values match the previous behaviour. */
+:root {
+  --font-ar: var(--font-arabic);
+  /* Height of the fixed bottom navigation, safe area included (0 on desktop). */
+  --nav-h: 0px;
+  /* Height of the sticky site header. */
+  --hdr-h: 72px;
+}
+@media (max-width: 1023.98px) {
+  :root {
+    --font-esports: var(--font-barlow), "Barlow Condensed", ui-sans-serif, sans-serif;
+    --font-ar: var(--font-alexandria), var(--font-arabic);
+    --nav-h: calc(66px + env(safe-area-inset-bottom));
+    --hdr-h: 56px;
+  }
+  .esports {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+  }
+  /* Arabic display text: no synthetic slant on the condensed italic styles. */
+  .esports:lang(ar),
+  .m-title:lang(ar) {
+    font-style: normal;
+    letter-spacing: 0;
+  }
+}
+
+/* Horizontal touch rails (carousels, chip strips): native momentum + snap, no visible scrollbar. */
+@utility rail {
+  position: relative; /* keeps absolutely positioned children (sr-only labels) inside the scroller */
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    scroll-snap-align: start;
+    flex: none;
+  }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* Display heading for mobile sections (prototype: condensed extra-bold italic caps). */
+@utility m-title {
+  font-family: var(--font-esports);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1;
+}
+
+/* Bottom sheet motion (see components/ui/Sheet). */
+.sheet-panel {
+  transform: translateY(100%);
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sheet-shade {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+[data-state="open"] > .sheet-panel {
+  transform: translateY(var(--drag, 0px));
+}
+[data-state="open"] > .sheet-shade {
+  opacity: 1;
+}
+[data-dragging] > .sheet-panel {
+  transition: none;
+}
+@media (min-width: 1024px) {
+  /* Desktop: the same sheets open as centred dialogs. */
+  .sheet-modal > .sheet-panel {
+    transform: translateY(12px) scale(0.98);
+    opacity: 0;
+    transition: transform 200ms ease, opacity 200ms ease;
+  }
+  .sheet-modal[data-state="open"] > .sheet-panel {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Server-rendered blocks that should mirror in Arabic without a client component. */
+[data-lang="ar"] .ar-rtl {
+  direction: rtl;
 }

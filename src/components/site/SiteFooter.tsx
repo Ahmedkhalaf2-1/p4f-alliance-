@@ -6,6 +6,7 @@ import type { Settings } from "@/lib/content";
 import { DiscordIcon, TelegramIcon } from "./icons";
 import { Bi, LangToggle } from "./LangScope";
 import { BackToTop } from "./BackToTop";
+import { ChevronDown } from "lucide-react";
 
 type FooterGuide = { slug: string; title: string; titleAr: string | null };
 
@@ -21,6 +22,23 @@ function Col({ title, titleAr, children }: { title: string; titleAr: string; chi
     <div>
       <Bi as="h2" en={title} ar={titleAr} className="mb-3.5 font-display text-[0.78rem] font-extrabold tracking-[0.14em] text-accent uppercase" />
       <ul className="grid gap-2 text-[0.94rem]">{children}</ul>
+    </div>
+  );
+}
+
+function MCol({ title, titleAr, links }: { title: string; titleAr: string; links: { href: string; en: string; ar?: string | null }[] }) {
+  return (
+    <div className="min-w-0">
+      <Bi as="h2" en={title} ar={titleAr} className="mb-1.5 text-[0.7rem] font-extrabold tracking-[0.12em] text-accent uppercase" />
+      <ul className="grid">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="flex min-h-9 items-center text-[0.85rem] text-muted active:text-accent">
+              <Bi as="span" en={l.en} ar={l.ar} className="truncate" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -46,6 +64,58 @@ export function SiteFooter({ settings, logo, guides, background }: { settings: S
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_15%_0%,rgb(0_229_212/0.08),transparent_70%),linear-gradient(180deg,rgb(4_18_25/0.85),var(--color-bg)_85%)]" />
       <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgb(0_229_212/0.55),transparent)]" />
 
+      {/* Mobile and tablet: compact footer (brand, language, collapsible links, copyright). */}
+      <div className="px-4 pt-5 pb-4 sm:px-6 lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2">
+            <span className="block size-10">{logo}</span>
+            <span>
+              <span className="esports block text-[1.6rem] leading-none text-white">{allianceTag}</span>
+              <span className="esports block text-[0.7rem] tracking-[0.16em] text-muted">
+                PLAY<span className="text-accent">4</span>FUN
+              </span>
+            </span>
+          </Link>
+          <LangToggle compact />
+        </div>
+        {socials.length > 0 && (
+          <div className="mt-3 flex gap-2">
+            {socials.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="press inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-surface/80 text-sm font-bold text-text ring-1 ring-metal ring-inset">
+                {s.icon}
+                {s.label}
+              </a>
+            ))}
+          </div>
+        )}
+        <details className="group/f mt-3 rounded-xl border border-metal/80 bg-surface/40">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-bold text-text [&::-webkit-details-marker]:hidden">
+            <Bi as="span" en="Site links & info" ar="روابط الموقع ومعلومات" />
+            <ChevronDown className="size-4 text-dim transition-transform duration-200 group-open/f:rotate-180" aria-hidden />
+          </summary>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 px-4 pt-1 pb-4">
+            <MCol title="Navigate" titleAr="التنقل" links={[...MAIN_NAV, ...MORE_NAV].map((i) => ({ href: i.href, en: i.label, ar: i.ar }))} />
+            <div className="grid content-start gap-5">
+              {guides.length > 0 && <MCol title="Event guides" titleAr="أدلة الإيفنتات" links={guides.slice(0, 10).map((g) => ({ href: `/event-guides/${g.slug}`, en: g.title, ar: g.titleAr }))} />}
+              <MCol title="Tools" titleAr="الأدوات" links={TOOLS} />
+            </div>
+            <p className="col-span-2 text-xs leading-relaxed text-dim">
+              {[allianceName, serverNumber && `Server #${serverNumber}`, GAME_NAME].filter(Boolean).join(" · ")}. {FAN_SITE_DISCLAIMER}
+            </p>
+          </div>
+        </details>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-xs text-dim">
+            © [{allianceTag}] ·{" "}
+            <Link href="/admin" className="inline-flex min-h-11 items-center underline-offset-2 hover:text-accent hover:underline">
+              Officer login
+            </Link>
+          </p>
+          <BackToTop compact />
+        </div>
+      </div>
+
+      <div className="hidden lg:block">
       <Container className="grid gap-9 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10 lg:py-14">
         <div className="sm:col-span-2 lg:col-span-1">
           <Link href="/" className="inline-flex items-center gap-2.5">
@@ -118,6 +188,7 @@ export function SiteFooter({ settings, logo, guides, background }: { settings: S
             <BackToTop />
           </div>
         </Container>
+      </div>
       </div>
     </footer>
   );

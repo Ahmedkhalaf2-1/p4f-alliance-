@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -26,12 +26,32 @@ export function GalleryGrid({ images }: { images: GalleryDTO[] }) {
   }, [index, close, step]);
 
   const current = index == null ? null : images[index];
+  // Swipe left/right in the viewer on touch screens.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY });
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const t = touch.current;
+    touch.current = null;
+    if (!t || images.length < 2) return;
+    const dx = e.changedTouches[0].clientX - t.x;
+    const dy = e.changedTouches[0].clientY - t.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  };
+  useEffect(() => {
+    if (index == null) return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [index]);
 
   return (
     <>
-      <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+      <ul className="columns-2 gap-2 sm:gap-4 lg:columns-3">
         {images.map((img, i) => (
-          <li key={img.id} className="mb-4 break-inside-avoid">
+          <li key={img.id} className="mb-2 break-inside-avoid sm:mb-4">
             <button
               type="button"
               onClick={() => setIndex(i)}
@@ -44,12 +64,13 @@ export function GalleryGrid({ images }: { images: GalleryDTO[] }) {
                 width={800}
                 height={600}
                 unoptimized
+                loading="lazy"
                 className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.04]"
               />
               <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
-              <span className="absolute inset-x-0 bottom-0 p-4">
-                <span className="block font-display text-lg font-bold text-text">{img.title}</span>
-                {img.caption && <span className="block text-xs text-muted">{img.caption}</span>}
+              <span className="absolute inset-x-0 bottom-0 p-2.5 sm:p-4">
+                <span className="block truncate font-display text-[0.85rem] font-bold text-text sm:text-lg">{img.title}</span>
+                {img.caption && <span className="hidden text-xs text-muted sm:block">{img.caption}</span>}
               </span>
             </button>
           </li>
@@ -67,6 +88,8 @@ export function GalleryGrid({ images }: { images: GalleryDTO[] }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={close}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
           >
             <motion.figure
               key={current.id}
@@ -88,7 +111,7 @@ export function GalleryGrid({ images }: { images: GalleryDTO[] }) {
                 {current.caption && <span className="block text-sm text-muted">{current.caption}</span>}
               </figcaption>
             </motion.figure>
-            <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 grid size-11 place-items-center rounded-lg bg-metal text-text hover:bg-accent hover:text-[#001314]">
+            <button type="button" onClick={close} aria-label="Close" className="absolute end-4 top-[max(1rem,env(safe-area-inset-top))] grid size-11 place-items-center rounded-lg bg-metal text-text hover:bg-accent hover:text-[#001314]">
               <X className="size-5" />
             </button>
             {images.length > 1 && (

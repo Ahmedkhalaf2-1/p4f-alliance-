@@ -12,7 +12,7 @@ export default async function GalleryPage() {
   const images = await getGallery();
   return (
     <>
-      <PageHeader kicker="Archive" title="Gallery" description="Victories, rallies and moments worth remembering." />
+      <PageHeader kicker="Archive" title="Gallery" titleAr="المعرض" description="Victories, rallies and moments worth remembering." />
       <Section>
         {images.length ? (
           <GalleryGrid images={images} />

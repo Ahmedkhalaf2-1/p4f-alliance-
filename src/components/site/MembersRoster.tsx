@@ -17,9 +17,11 @@ import {
   Crown,
   Search,
   Shield,
+  SlidersHorizontal,
   X,
   Zap,
 } from "lucide-react";
+import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/components/ui/cn";
 import { formatExact, formatMillions } from "@/lib/format";
 import { MemberAvatar } from "./MemberAvatar";
@@ -90,6 +92,12 @@ const T = {
     power: "Power",
     hq: "HQ",
     sortBy: "Sort by",
+    filters: "Filters",
+    powerRange: "Power",
+    apply: "Apply",
+    reset: "Reset",
+    results: "results",
+    result: "result",
   },
   ar: {
     leader: "قائد التحالف",
@@ -101,6 +109,12 @@ const T = {
     power: "القوة",
     hq: "المقر",
     sortBy: "ترتيب حسب",
+    filters: "الفلاتر",
+    powerRange: "القوة",
+    apply: "تطبيق",
+    reset: "إعادة ضبط",
+    results: "نتيجة",
+    result: "نتيجة",
   },
 } satisfies Record<Lang, Record<string, string>>;
 
@@ -612,7 +626,7 @@ function SortMenu({
   };
 
   return (
-    <div ref={root} className="relative w-[44%] shrink-0 sm:w-auto">
+    <div ref={root} className="relative w-[44%] shrink-0 max-lg:hidden sm:w-auto">
       <button
         type="button"
         aria-haspopup="listbox"
@@ -765,8 +779,131 @@ function Collapse({
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >
-      <div className="min-h-0 overflow-hidden">{children}</div>
+      <div className="relative min-h-0 overflow-hidden">{children}</div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ mobile (< 1024px) */
+
+/** Character artwork card for the mobile stage: whole artwork, compact Power / HQ footer. */
+function MobilePortrait({ m, leader = false, className }: { m: RosterMember; leader?: boolean; className?: string }) {
+  return (
+    <article
+      className={cn(
+        "overflow-hidden rounded-xl border bg-[#0c1d26]",
+        leader ? "border-[#ab8843] shadow-[0_0_28px_rgb(255_217_129/0.15),0_6px_30px_rgb(0_0_0/0.4)]" : "border-[#314452] shadow-[0_6px_30px_rgb(0_0_0/0.4)]",
+        className,
+      )}
+    >
+      <Portrait m={m} sizes={leader ? "220px" : "(min-width:640px) 200px, 34vw"} priority={leader} />
+      {!m.avatarUrl && (
+        <p dir="auto" className="nick truncate px-2 pt-1.5 text-center text-[0.8rem] text-white" title={m.nickname}>
+          {m.nickname}
+        </p>
+      )}
+      {m.avatarUrl && <span className="sr-only">{m.nickname}, {m.rank}</span>}
+      <div className={cn("flex items-center justify-between gap-1 font-bold whitespace-nowrap", leader ? "px-2 py-[7px] text-[11px]" : "px-1.5 py-[7px] text-[10px]")}>
+        <Power m={m} className={cn("text-white", leader ? "[&>svg]:size-3.5" : "[&>svg]:size-3")} />
+        {m.hqLevel != null && (
+          <span className="text-[#a6b9c5] tabular-nums" title={`HQ level ${m.hqLevel}`}>
+            HQ {m.hqLevel}
+          </span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Compact member row: avatar, nickname, rank · HQ, power (and power position when sorted by power). */
+function MemberRow({ m, position, lang }: { m: RosterMember; position?: number; lang: Lang }) {
+  const md = position != null && position <= 3 ? MEDAL[position] : null;
+  return (
+    <li className="flex min-h-[54px] items-center gap-2.5 px-2.5 py-2">
+      {position != null && (
+        <span className={cn("grid h-6 min-w-6 shrink-0 place-items-center rounded-full px-1 font-display text-[0.7rem] font-extrabold tabular-nums", md ? md.chip : "bg-metal-2 text-white")} title={`#${position} by power`}>
+          {position}
+        </span>
+      )}
+      <MemberAvatar src={m.avatarUrl} name="" className="size-[34px]" ringClassName={md ? cn("ring-2", position === 1 ? "ring-gold" : position === 2 ? "ring-silver" : "ring-bronze") : undefined} />
+      <div className="min-w-0 flex-1">
+        <p dir="auto" className={cn("nick truncate text-[0.9rem]", md ? md.text : "text-white")} title={m.nickname}>
+          {m.nickname}
+        </p>
+        <p className="mt-0.5 text-[11px] text-[#a6b9c5]">
+          {m.rank}
+          {m.hqLevel != null && (
+            <>
+              {" · "}
+              {T[lang].hq} {m.hqLevel}
+            </>
+          )}
+        </p>
+      </div>
+      <Power m={m} className="shrink-0 text-[0.85rem] font-bold text-white [&>svg]:size-4" />
+    </li>
+  );
+}
+
+/** Sort + power range in a bottom sheet with Apply / Reset (mobile replacement for the toolbar). */
+function FilterSheet({ open, onClose, sort, range, counts, onApply, lang }: { open: boolean; onClose: () => void; sort: SortKey; range: RangeKey; counts: Record<RangeKey, number>; onApply: (s: SortKey, r: RangeKey) => void; lang: Lang }) {
+  const t = T[lang];
+  const [ds, setDs] = useState(sort);
+  const [dr, setDr] = useState(range);
+  // Re-seed the draft each time the sheet opens.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setDs(sort);
+      setDr(range);
+    }
+  }
+  const opt = (on: boolean) => cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 text-[0.92rem] transition-colors has-[:disabled]:cursor-default has-[:disabled]:opacity-40", on ? "border-accent/45 bg-accent/[0.08] font-bold text-white" : "border-[#1a323f] bg-[#0d202b] text-text");
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t.filters}
+      modalOnDesktop={false}
+      footer={
+        <div className="grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={() => onApply("rank", "all")} className="press h-11 rounded-[10px] border border-[#294452] bg-[#0d202c] font-bold text-text">
+            {t.reset}
+          </button>
+          <button type="button" onClick={() => onApply(ds, dr)} className="press h-11 rounded-[10px] bg-accent font-bold text-[#03151c]">
+            {t.apply}
+          </button>
+        </div>
+      }
+    >
+      <fieldset>
+        <legend className="mb-2 text-[0.8rem] font-bold text-[#a6b9c5]">{t.sortBy}</legend>
+        <div className="grid gap-1.5">
+          {SORTS.map((o) => (
+            <label key={o.key} className={opt(ds === o.key)}>
+              <input type="radio" name="m-sort" value={o.key} checked={ds === o.key} onChange={() => setDs(o.key)} className="size-4 accent-[var(--color-accent)]" />
+              <span className="flex-1">{o[lang]}</span>
+              {ds === o.key && <Check className="size-4 text-accent" aria-hidden />}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="mt-4">
+        <legend className="mb-2 text-[0.8rem] font-bold text-[#a6b9c5]">{t.powerRange}</legend>
+        <div className="grid grid-cols-2 gap-1.5">
+          {RANGES.map((r) => (
+            <label key={r.key} className={opt(dr === r.key)}>
+              <input type="radio" name="m-range" value={r.key} checked={dr === r.key} disabled={dr !== r.key && counts[r.key] === 0} onChange={() => setDr(r.key)} className="size-4 accent-[var(--color-accent)]" />
+              <span className="min-w-0 flex-1 truncate" dir="ltr">
+                {lang === "ar" ? r.ar : r.en}
+              </span>
+              <span className="text-xs text-dim tabular-nums">{counts[r.key]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </Sheet>
   );
 }
 
@@ -789,6 +926,9 @@ export function MembersRoster({
   >({});
   const [sort, setSortState] = useState<SortKey>("rank");
   const [range, setRange] = useState<RangeKey>("all");
+  const [sheet, setSheet] = useState(false);
+  // Mobile accordions: R3 open, R2 and R1 folded (desktop keeps its own, all-open layout).
+  const [mOpen, setMOpen] = useState<Partial<Record<MemberRank, boolean>>>({ R3: true });
   const maxPower = useMemo(
     () => Math.max(0, ...members.map((m) => m.power ?? 0)),
     [members],
@@ -881,9 +1021,9 @@ export function MembersRoster({
       className="overflow-x-clip"
     >
       {/* Summary + global search (sticky under the nav) */}
-      <div className="z-20 -mx-4 mb-6 border-b border-metal/70 bg-bg/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 md:sticky md:top-16 lg:top-[72px] lg:-mx-9 lg:px-9">
+      <div className="z-20 -mx-4 px-4 py-3 sm:-mx-6 sm:px-6 lg:sticky lg:top-[72px] lg:-mx-9 lg:mb-6 lg:border-b lg:border-metal/70 lg:bg-bg/90 lg:px-9 lg:backdrop-blur-md">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <dl className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 max-lg:hidden">
             {summary.map((s, i) => (
               <div
                 key={s.label.en}
@@ -913,7 +1053,7 @@ export function MembersRoster({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.search}
                 dir="auto"
-                className="nick h-11 w-full rounded-lg border border-metal bg-surface ps-9 pe-10 text-[0.95rem] font-normal text-text placeholder:text-dim focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="nick h-11 w-full rounded-[10px] border border-[#294452] bg-[#0d202c]/90 ps-9 pe-10 text-[0.95rem] font-normal text-text placeholder:text-[#a6b9c5] focus:border-accent focus:outline-none lg:rounded-lg lg:border-metal lg:bg-surface lg:placeholder:text-dim [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
@@ -927,9 +1067,19 @@ export function MembersRoster({
               )}
             </label>
             <SortMenu value={sort} onChange={setSort} lang={lang} />
+            <button
+              type="button"
+              onClick={() => setSheet(true)}
+              aria-label={`${t.filters}${sort !== "rank" || range !== "all" ? " (active)" : ""}`}
+              aria-haspopup="dialog"
+              className={cn("press relative grid size-11 shrink-0 place-items-center rounded-[10px] border lg:hidden", sort !== "rank" || range !== "all" ? "border-accent bg-accent text-[#03151c]" : "border-[#294452] bg-[#0d202c] text-text")}
+            >
+              <SlidersHorizontal className="size-[19px]" aria-hidden />
+              {(sort !== "rank" || range !== "all") && <span aria-hidden className="absolute -end-1 -top-1 size-3 rounded-full bg-gold ring-2 ring-bg" />}
+            </button>
           </div>
         </div>
-        <div className="mt-3">
+        <div className="mt-3 max-lg:hidden">
           <RangeFilter
             value={range}
             onChange={setRange}
@@ -950,9 +1100,22 @@ export function MembersRoster({
       )}
 
       {sort !== "rank" ? (
+        <>
+        {total > 0 && (
+          <div key={`m-${sort}`} className="roster-in lg:hidden">
+            <p className="mb-2 text-[0.85rem] font-bold text-text">
+              {total} {total === 1 ? t.result : t.results}
+            </p>
+            <ul className="divide-y divide-white/[0.05] rounded-xl border border-[#1a323f] bg-[#0d202b]">
+              {globalList.map((m) => (
+                <MemberRow key={m.id} m={m} lang={lang} position={byPowerSort ? powerRank.get(m.id) : undefined} />
+              ))}
+            </ul>
+          </div>
+        )}
         <ul
           key={sort}
-          className="roster-in grid grid-cols-2 gap-2 p-px sm:gap-3 md:grid-cols-3 lg:grid-cols-4"
+          className="roster-in grid grid-cols-2 gap-2 p-px max-lg:hidden sm:gap-3 md:grid-cols-3 lg:grid-cols-4"
         >
           {globalList.map((m) => {
             const pr = powerRank.get(m.id);
@@ -967,8 +1130,73 @@ export function MembersRoster({
             );
           })}
         </ul>
+        </>
       ) : (
-        <div key="rank" className="roster-in space-y-8 sm:space-y-10">
+        <>
+        <div key="m-rank" className="roster-in lg:hidden">
+          {visible("R5") && (
+            <section aria-label={t.leader} className="relative isolate -mx-4 overflow-hidden px-4 pt-3.5 pb-3 text-center sm:-mx-6 sm:px-6">
+              {stage ? (
+                <Image src={stage} alt="" fill sizes="100vw" className="-z-20 object-cover object-[50%_35%]" />
+              ) : (
+                <div aria-hidden className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,#06161f,var(--color-bg))]" />
+              )}
+              <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(4_15_23/0.07),rgb(4_15_23/0.33)_65%,var(--color-bg))]" />
+              <h2 className="mb-2.5 flex items-center justify-center gap-2 text-[10px] font-bold tracking-[0.125em] text-gold uppercase before:h-px before:w-[38px] before:bg-[#ebbf68]/35 after:h-px after:w-[38px] after:bg-[#ebbf68]/35">
+                <Crown className="size-[18px]" aria-hidden />
+                {t.leader}
+              </h2>
+              <div className="space-y-4">
+                {shown.R5.map((m) => (
+                  <MobilePortrait key={m.id} m={m} leader className="mx-auto w-[194px] min-[400px]:w-[208px] sm:w-[220px]" />
+                ))}
+              </div>
+            </section>
+          )}
+          {visible("R4") && (
+            <section aria-label={t.officers} className="mt-2">
+              <div className="mb-2.5 flex items-center justify-between">
+                <h2 className="m-title flex items-baseline gap-2 text-[1.5rem] text-white">
+                  {t.officers}
+                  <span className="font-sans text-xs font-bold text-accent not-italic">{String(shown.R4.length).padStart(2, "0")}</span>
+                </h2>
+                <span className="text-[10px] font-bold tracking-[0.12em] text-accent">R4</span>
+              </div>
+              <div className={cn("rail -mx-4 scroll-px-4 gap-2 px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:px-6", shown.R4.length < 3 && "justify-center")}>
+                {shown.R4.map((m) => (
+                  <MobilePortrait key={m.id} m={m} className="w-[calc((100%-16px)/3)] min-w-[104px] sm:max-w-[210px]" />
+                ))}
+              </div>
+            </section>
+          )}
+          {(["R3", "R2", "R1"] as const).map((r) =>
+            visible(r) ? (
+              <section key={r} aria-label={`${r} ${t.members}`} className="mt-3 overflow-hidden rounded-xl border border-[#1a323f] bg-[#0d202b]">
+                <h2>
+                  <button
+                    type="button"
+                    onClick={() => !searching && setMOpen((o) => ({ ...o, [r]: !o[r] }))}
+                    aria-expanded={searching || !!mOpen[r]}
+                    aria-controls={`m-rank-${r}`}
+                    className="flex min-h-12 w-full items-center gap-2 px-3 text-start text-[0.92rem] font-bold text-white"
+                  >
+                    {r} {t.members}
+                    <span className="text-xs font-bold text-accent tabular-nums">{shown[r].length}</span>
+                    <ChevronDown aria-hidden className={cn("ms-auto size-5 text-muted transition-transform duration-200", (searching || mOpen[r]) && "rotate-180")} />
+                  </button>
+                </h2>
+                <Collapse open={searching || !!mOpen[r]} id={`m-rank-${r}`}>
+                  <ul className="divide-y divide-white/[0.05] border-t border-white/[0.05]">
+                    {shown[r].map((m) => (
+                      <MemberRow key={m.id} m={m} lang={lang} />
+                    ))}
+                  </ul>
+                </Collapse>
+              </section>
+            ) : null,
+          )}
+        </div>
+        <div key="rank" className="roster-in space-y-8 max-lg:hidden sm:space-y-10">
           {(visible("R5") || visible("R4")) && (
             <div className="relative isolate -mx-4 overflow-hidden px-4 py-8 sm:-mx-6 sm:px-6 sm:py-10 lg:-mx-9 lg:rounded-2xl lg:px-9 lg:py-12">
               {/* Royal hall wallpaper (stops before R3). Mobile: wider than the screen so both dragon
@@ -1052,7 +1280,22 @@ export function MembersRoster({
             ) : null,
           )}
         </div>
+        </>
       )}
+
+      <FilterSheet
+        open={sheet}
+        onClose={() => setSheet(false)}
+        sort={sort}
+        range={range}
+        counts={rangeCounts}
+        lang={lang}
+        onApply={(so, ra) => {
+          setSort(so);
+          setRange(ra);
+          setSheet(false);
+        }}
+      />
     </div>
   );
 }

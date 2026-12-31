@@ -7,6 +7,8 @@ import { ArrowLeftRight, Check, ChevronDown, Handshake, Search } from "lucide-re
 import { cn } from "@/components/ui/cn";
 import { formatExact, formatPower } from "@/lib/format";
 import { useLang } from "./LangScope";
+import { Sheet } from "@/components/ui/Sheet";
+import { PowerCompare } from "./tools/PowerCompare";
 
 export type BoardRanking = {
   id: string;
@@ -118,12 +120,12 @@ function SortSelect({ value, onChange, labels }: { value: Sort; onChange: (s: So
   }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={`Sort: ${labels[value]}`} onClick={() => setOpen((v) => !v)} className="press flex h-12 min-w-[124px] items-center justify-between gap-3 rounded-lg border border-metal-2 bg-surface/60 px-4 font-display font-bold text-white hover:border-accent/50">
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={`Sort: ${labels[value]}`} onClick={() => setOpen((v) => !v)} className="press flex h-11 min-w-[112px] items-center justify-between gap-3 rounded-[10px] border border-metal-2 bg-surface/60 px-3.5 font-display text-[0.92rem] font-bold text-white hover:border-accent/50 lg:h-12 lg:min-w-[124px] lg:rounded-lg lg:px-4 lg:text-base">
         {labels[value]}
         <ChevronDown className={cn("size-4 text-muted transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <ul role="listbox" className="fade-in absolute end-0 top-[52px] z-20 w-44 rounded-xl border border-metal bg-surface p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]">
+        <ul role="listbox" className="fade-in absolute end-0 top-[48px] z-20 lg:top-[52px] w-44 rounded-xl border border-metal bg-surface p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]">
           {(Object.keys(labels) as Sort[]).map((k) => (
             <li key={k} role="option" aria-selected={k === value}>
               <button
@@ -132,7 +134,7 @@ function SortSelect({ value, onChange, labels }: { value: Sort; onChange: (s: So
                   onChange(k);
                   setOpen(false);
                 }}
-                className={cn("flex w-full items-center justify-between rounded-lg px-3 py-2 text-start font-semibold", k === value ? "bg-accent/10 text-accent" : "text-text hover:bg-white/[0.04]")}
+                className={cn("flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-start font-semibold lg:min-h-0", k === value ? "bg-accent/10 text-accent" : "text-text hover:bg-white/[0.04]")}
               >
                 {labels[k]}
                 {k === value && <Check className="size-4" />}
@@ -157,6 +159,8 @@ export function RankingsBoard({ rows, napConfigured }: { rows: BoardRanking[]; n
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("position");
   const [nap, setNap] = useState<NapFilter>("all");
+  const [cmp, setCmp] = useState(false);
+  const maxPower = useMemo(() => Math.max(1, ...rows.map((r) => r.power ?? 0)), [rows]);
 
   const byPos = useMemo(() => [...rows].sort((a, b) => a.position - b.position), [rows]);
   /** Gap to the alliance one position above, in ranking order (unchanged by search or sort). */
@@ -182,21 +186,24 @@ export function RankingsBoard({ rows, napConfigured }: { rows: BoardRanking[]; n
 
   return (
     <div dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
-      <div className="flex flex-wrap gap-2.5 sm:flex-nowrap sm:gap-4">
+      <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:gap-4">
         <label className="relative min-w-0 basis-full sm:flex-1 sm:basis-auto">
           <span className="sr-only">{t.search}</span>
-          <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted lg:start-4 lg:size-5" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.search}
-            className="h-12 w-full rounded-lg border border-metal-2 bg-surface/60 ps-12 pe-4 text-[1rem] text-text placeholder:text-muted focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 w-full rounded-[10px] border border-metal-2 bg-surface/60 ps-11 pe-4 text-[0.95rem] text-text placeholder:text-muted focus:border-accent focus:outline-none lg:h-12 lg:rounded-lg lg:ps-12 lg:text-[1rem] [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
-        <Link href="/tools?tool=compare" className="press inline-flex h-12 flex-1 items-center justify-center gap-2.5 rounded-lg border border-accent/45 bg-accent/[0.07] px-4 font-display font-bold whitespace-nowrap text-accent hover:bg-accent/15 sm:flex-none">
+        <Link href="/tools?tool=compare" className="press hidden h-12 flex-1 items-center justify-center gap-2.5 rounded-lg border border-accent/45 bg-accent/[0.07] px-4 font-display font-bold whitespace-nowrap text-accent hover:bg-accent/15 sm:flex-none lg:inline-flex">
           <ArrowLeftRight className="size-5" /> {t.compare}
         </Link>
+        <button type="button" aria-haspopup="dialog" onClick={() => setCmp(true)} className="press inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] border border-accent/45 bg-accent/[0.07] px-3 font-display text-[0.92rem] font-bold whitespace-nowrap text-accent lg:hidden">
+          <ArrowLeftRight className="size-[18px]" /> {t.compare}
+        </button>
         <SortSelect value={sort} onChange={setSort} labels={t.sorts} />
       </div>
 
@@ -211,8 +218,8 @@ export function RankingsBoard({ rows, napConfigured }: { rows: BoardRanking[]; n
         </div>
       )}
 
-      <div role="table" aria-label="Alliance rankings" className="mt-5">
-        <div role="row" className={cn(cols, "border-b border-metal/80 px-1.5 pb-3 text-[0.95rem] font-semibold text-muted sm:px-4 sm:text-[1.05rem]")}>
+      <div role="table" aria-label="Alliance rankings" className="mt-3 lg:mt-5">
+        <div role="row" className={cn(cols, "border-b border-metal/80 px-1.5 pb-2 text-[0.78rem] font-semibold text-muted sm:px-4 lg:pb-3 lg:text-[1.05rem]")}>
           <span role="columnheader" className="text-center">
             {t.rank}
           </span>
@@ -238,31 +245,36 @@ export function RankingsBoard({ rows, napConfigured }: { rows: BoardRanking[]; n
                   key={r.id}
                   className={cn(
                     cols,
-                    "relative border-b border-metal/60 px-1.5 py-2.5 transition-colors duration-200 sm:px-4",
+                    "relative border-b border-metal/60 px-1.5 py-2 transition-colors duration-200 sm:px-4 lg:py-2.5",
+                    r.isOwn && !first && "bg-[linear-gradient(90deg,rgb(0_229_212/0.10),transparent)] rtl:bg-[linear-gradient(270deg,rgb(0_229_212/0.10),transparent)] lg:bg-none",
                     first
                       ? "border-t border-t-gold/35 bg-[linear-gradient(90deg,rgb(245_198_91/0.20),rgb(245_198_91/0.07)_55%,rgb(245_198_91/0.02))] hover:brightness-110 rtl:bg-[linear-gradient(270deg,rgb(245_198_91/0.20),rgb(245_198_91/0.07)_55%,rgb(245_198_91/0.02))]"
                       : "hover:bg-white/[0.03]",
                   )}
                 >
                   {first && <span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-gold" />}
+                  {r.isOwn && !first && <span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-accent lg:hidden" />}
                   <span role="cell" className="grid place-items-center">
                     {r.position <= 3 ? <Laurel n={r.position} /> : <span className="font-display text-[1.45rem] font-extrabold text-text/90 tabular-nums">{r.position}</span>}
                   </span>
                   <span role="cell" className="flex min-w-0 items-center gap-2.5 sm:gap-4">
                     <Flag r={r} />
-                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                      <span className="font-display text-[1.1rem] font-extrabold text-white sm:text-[1.35rem]">[{r.tag}]</span>
-                      {r.name && <span className="nick min-w-0 max-w-full truncate text-[0.95rem] font-semibold text-text/90 sm:text-[1.2rem]">{r.name}</span>}
-                      {r.isOwn && <span className="font-display text-sm font-bold text-accent italic">{t.ours}</span>}
+                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 lg:flex-initial lg:gap-x-3">
+                      <span className="font-display text-[1rem] font-extrabold text-white sm:text-[1.1rem] lg:text-[1.35rem]">[{r.tag}]</span>
+                      {r.name && <span className="nick max-w-full min-w-0 truncate text-[0.88rem] font-semibold text-text/90 lg:text-[1.2rem]">{r.name}</span>}
+                      {r.isOwn && <span className="font-display text-xs font-bold text-accent italic lg:text-sm">{t.ours}</span>}
                       {r.inNap && (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-ok" title="NAP 7 member">
                           <Handshake className="size-3" /> NAP 7
                         </span>
                       )}
+                      <span aria-hidden className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-white/5 lg:hidden">
+                        <span className={cn("block h-full rounded-full", first ? "bg-gold" : r.position === 2 ? "bg-silver/70" : r.position === 3 ? "bg-bronze/80" : r.isOwn ? "bg-accent" : "bg-accent/45")} style={{ width: `${((r.power ?? 0) / maxPower) * 100}%` }} />
+                      </span>
                     </span>
                   </span>
                   <span role="cell" className="text-end sm:text-center" title={formatExact(r.powerExact)}>
-                    <span className="block font-display text-[1.1rem] font-extrabold text-white tabular-nums sm:text-[1.45rem]" dir="ltr">
+                    <span className="block font-display text-[1rem] font-extrabold text-white tabular-nums sm:text-[1.1rem] lg:text-[1.45rem]" dir="ltr">
                       {formatPower(r.power)}
                     </span>
                     <span className="block text-xs text-dim tabular-nums sm:hidden" dir="ltr">
@@ -280,6 +292,10 @@ export function RankingsBoard({ rows, napConfigured }: { rows: BoardRanking[]; n
           <p className="py-10 text-center text-muted">{t.none}</p>
         )}
       </div>
+
+      <Sheet open={cmp} onClose={() => setCmp(false)} title={t.compare} modalOnDesktop={false}>
+        <PowerCompare list={rows.map((r) => ({ id: r.id, position: r.position, tag: r.tag, name: r.name, power: r.power, powerExact: r.powerExact, isOwn: r.isOwn }))} />
+      </Sheet>
     </div>
   );
 }

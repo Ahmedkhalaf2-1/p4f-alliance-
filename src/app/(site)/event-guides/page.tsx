@@ -13,12 +13,12 @@ export default async function EventGuidesPage() {
   const guides = await getGuides();
   return (
     <>
-      <PageHeader title="Event guides" description="How to approach each event, in English and Arabic, with a source for every guide." image="/images/events-banner.webp" showcase imagePosition="60% 30%" heightClass="min-h-[220px] sm:min-h-[300px] lg:min-h-[360px]">
-        <ButtonLink href="/calendar" variant="outline" icon={<CalendarDays className="size-4" />}>
+      <PageHeader title="Event guides" titleAr="أدلة الإيفنتات" description="How to approach each event, in English and Arabic, with a source for every guide." descriptionAr="إزاي تلعب كل إيفنت، بالإنجليزي والعربي، ومع مصدر لكل دليل." image="/images/events-banner.webp" showcase imagePosition="60% 30%" heightClass="min-h-[150px] sm:min-h-[240px] lg:min-h-[360px]">
+        <ButtonLink href="/calendar" variant="outline" icon={<CalendarDays className="size-4" />} className="max-lg:hidden">
           Event calendar
         </ButtonLink>
       </PageHeader>
-      <Section className="pt-5 sm:pt-7">
+      <Section className="pt-3 sm:pt-7">
         {guides.length ? (
           <EventsBrowser guides={guides.map((g) => ({ id: g.id, slug: g.slug, title: g.title, titleAr: g.titleAr, image: g.image, summary: g.summary, summaryAr: g.summaryAr }))} />
         ) : (

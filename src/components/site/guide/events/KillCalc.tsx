@@ -39,27 +39,30 @@ export function KillCalc({ tiers }: { tiers: Tier[] }) {
 
       {mode === "total" ? (
         <>
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Phones: two tiers per row, the point value tucked under each tier label. */}
+          <ul className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-3">
             {tiers.map((ti, i) => (
-              <li key={ti.label} className="flex items-center gap-2.5 rounded-xl bg-bg/60 p-2">
-                <span className="grid h-11 w-14 shrink-0 place-items-center rounded-lg font-display text-[0.85rem] font-extrabold text-white" style={{ background: tierColor(i, tiers.length) }} dir="ltr">
+              <li key={ti.label} className="flex items-center gap-1.5 rounded-xl bg-bg/60 p-1.5 sm:gap-2.5 sm:p-2">
+                <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg font-display text-[0.78rem] leading-none font-extrabold text-white sm:w-14 sm:text-[0.85rem]" style={{ background: tierColor(i, tiers.length) }} dir="ltr">
                   {ti.label.replace(/\s*or\s*/i, "–").replace(/\s*أو\s*/, "–")}
+                  <span className="mt-0.5 text-[0.6rem] font-bold opacity-85 sm:hidden">×{ti.points}</span>
                 </span>
                 <label className="min-w-0 flex-1">
                   <span className="sr-only">
                     {ti.label} {t.defeats}
                   </span>
-                  <input inputMode="numeric" dir="ltr" placeholder="0" value={counts[i]} onChange={(e) => setCounts((c) => c.map((v, j) => (j === i ? e.target.value.replace(/[^\d,]/g, "").slice(0, 11) : v)))} className="h-11 w-full rounded-lg bg-bg px-3 font-display text-[1.05rem] font-bold text-white tabular-nums ring-1 ring-metal-2 outline-none ring-inset focus:ring-2 focus:ring-(--ev)" />
+                  <input inputMode="numeric" dir="ltr" placeholder="0" value={counts[i]} onChange={(e) => setCounts((c) => c.map((v, j) => (j === i ? e.target.value.replace(/[^\d,]/g, "").slice(0, 11) : v)))} className="h-11 w-full rounded-lg bg-bg px-2.5 font-display text-[1.05rem] font-bold text-white tabular-nums sm:px-3 ring-1 ring-metal-2 outline-none ring-inset focus:ring-2 focus:ring-(--ev)" />
                 </label>
-                <span className="w-12 shrink-0 text-end text-xs text-dim tabular-nums" dir="ltr">
+                <span className="hidden w-12 shrink-0 text-end text-xs text-dim tabular-nums sm:block" dir="ltr">
                   ×{ti.points}
                 </span>
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-(--ev)/10 px-4 py-3" aria-live="polite">
+          {/* The running total stays reachable above the bottom navigation while typing on phones. */}
+          <div className="sticky bottom-[calc(var(--nav-h)+8px)] z-10 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[color-mix(in_oklab,var(--ev)_16%,#0c222c)] px-4 py-2.5 shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.8)] lg:static lg:mt-4 lg:bg-(--ev)/10 lg:py-3 lg:shadow-none" aria-live="polite">
             <span className="font-display font-bold text-muted">{t.total}</span>
-            <span className="esports text-[2.2rem] leading-none text-white tabular-nums" dir="ltr">
+            <span className="esports text-[1.9rem] leading-none text-white tabular-nums lg:text-[2.2rem]" dir="ltr">
               {fmt(total)}
             </span>
             <button type="button" onClick={() => setCounts(tiers.map(() => ""))} className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-bg px-3 text-sm font-semibold text-muted hover:text-white">

@@ -25,7 +25,7 @@ export function SectionNav({ items }: { items: NavItem[] }) {
         for (const [id, top] of seen) if (top < bestTop) [best, bestTop] = [id, top];
         if (best) setActive(best);
       },
-      { rootMargin: "-140px 0px -45% 0px", threshold: [0, 0.01] },
+      { rootMargin: `-${innerWidth < 1024 ? 110 : 140}px 0px -45% 0px`, threshold: [0, 0.01] },
     );
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
@@ -38,13 +38,13 @@ export function SectionNav({ items }: { items: NavItem[] }) {
     if (!chip || !box) return;
     const r = chip.getBoundingClientRect();
     const b = box.getBoundingClientRect();
-    if (r.left < b.left || r.right > b.right) box.scrollBy({ left: r.left - b.left - 24, behavior: "smooth" });
+    if (r.left < b.left || r.right > b.right) box.scrollBy({ left: r.left - b.left - (b.width - r.width) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [active]);
 
   if (items.length < 2) return null;
   return (
-    <nav aria-label={lang === "ar" ? "أقسام الدليل" : "Guide sections"} className="sticky top-16 z-30 border-b border-metal/80 bg-bg/88 backdrop-blur-md lg:top-[72px]">
-      <div ref={bar} dir={lang === "ar" ? "rtl" : "ltr"} className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-9 [&::-webkit-scrollbar]:hidden">
+    <nav aria-label={lang === "ar" ? "أقسام الدليل" : "Guide sections"} className="sticky top-14 z-30 border-b border-metal/80 bg-bg/90 backdrop-blur-md lg:top-[72px] lg:bg-bg/88">
+      <div ref={bar} dir={lang === "ar" ? "rtl" : "ltr"} className="mx-auto flex max-w-[1400px] gap-0.5 overflow-x-auto px-2 [scrollbar-width:none] sm:px-6 lg:gap-1 lg:px-9 [&::-webkit-scrollbar]:hidden">
         {items.map((i) => {
           const on = i.id === active;
           return (
@@ -55,7 +55,7 @@ export function SectionNav({ items }: { items: NavItem[] }) {
               aria-current={on ? "location" : undefined}
               onClick={() => setActive(i.id)}
               className={cn(
-                "relative flex h-12 shrink-0 items-center px-3.5 font-display text-[0.92rem] font-bold whitespace-nowrap transition-colors",
+                "relative flex h-11 shrink-0 items-center px-3 font-display text-[0.85rem] font-bold whitespace-nowrap transition-colors lg:h-12 lg:px-3.5 lg:text-[0.92rem]",
                 on ? "text-(--ev)" : "text-muted hover:text-text",
               )}
             >

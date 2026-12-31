@@ -20,8 +20,8 @@ export function ZonePicker({ zones }: { zones: Zone[] }) {
   const order = zones.map((_, i) => i).reverse(); // draw outer first
 
   return (
-    <div dir={ar ? "rtl" : "ltr"} lang={lang} className="grid grid-cols-[minmax(0,1fr)] items-center gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <svg viewBox="0 0 400 400" className="mx-auto block w-full max-w-[380px]" role="group" aria-label={ar ? "مناطق ساحة المعركة" : "Battlefield zones"}>
+    <div dir={ar ? "rtl" : "ltr"} lang={lang} className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-5">
+      <svg viewBox="0 0 400 400" className="mx-auto block w-full max-w-[min(300px,80vw)] touch-manipulation md:max-w-[380px]" role="group" aria-label={ar ? "مناطق ساحة المعركة" : "Battlefield zones"}>
         <defs>
           <radialGradient id="ab-glow">
             <stop offset="0%" stopColor="#F4CB67" stopOpacity="0.35" />
@@ -66,20 +66,20 @@ export function ZonePicker({ zones }: { zones: Zone[] }) {
       </svg>
 
       <div>
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="mb-3 grid gap-1.5 md:flex md:flex-wrap md:gap-2" style={{ gridTemplateColumns: `repeat(${zones.length}, minmax(0, 1fr))` }}>
           {zones.map((zz, i) => (
-            <button key={i} type="button" aria-pressed={i === sel} onClick={() => setSel(i)} className={cn("min-h-11 rounded-full px-4 font-display text-sm font-bold transition-colors", i === sel ? "bg-(--ev) text-[#1a1200]" : "bg-surface text-muted hover:text-text")}>
+            <button key={i} type="button" aria-pressed={i === sel} onClick={() => setSel(i)} className={cn("min-h-11 rounded-full px-2 font-display text-[0.8rem] leading-tight font-bold transition-colors md:px-4 md:text-sm", i === sel ? "bg-(--ev) text-[#1a1200]" : "bg-surface text-muted hover:text-text")}>
               {L(zz.label)}
             </button>
           ))}
         </div>
-        <div key={sel} className="roster-in rounded-2xl bg-surface p-5">
+        <div key={sel} className="roster-in rounded-2xl bg-surface p-4 md:p-5">
           <p className="text-[0.75rem] font-bold tracking-[0.12em] text-(--ev2) uppercase">{L(z.label)}</p>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className="esports text-[3.2rem] leading-none text-(--ev)">{z.merits}</span>
+            <span className="esports text-[2.6rem] leading-none text-(--ev) md:text-[3.2rem]">{z.merits}</span>
             <span className="font-display font-bold text-muted">{ar ? "Merits لكل فوز" : "Merits per win"}</span>
           </p>
-          <p className="mt-3 text-[1rem] leading-relaxed text-text">{inline(L(z.call), lang, "zc")}</p>
+          <p className="mt-2 text-[0.92rem] leading-relaxed text-text md:mt-3 md:text-[1rem]">{inline(L(z.call), lang, "zc")}</p>
         </div>
       </div>
     </div>

@@ -21,14 +21,19 @@ export function communityLinks(settings: Settings, links: CommunityLinkDTO[]): C
 export function CommunityLinkGrid({ settings, links }: { settings: Settings; links: CommunityLinkDTO[] }) {
   const all = communityLinks(settings, links);
   if (!all.length) {
-    return <EmptyState title="Channels coming soon" message="Discord, Telegram and other community links will appear here once configured." />;
+    // Phones show only configured channels, so the placeholder is desktop-only.
+    return (
+      <div className="max-lg:hidden">
+        <EmptyState title="Channels coming soon" message="Discord, Telegram and other community links will appear here once configured." />
+      </div>
+    );
   }
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {all.map((l) => (
         <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" className="group block">
-          <Panel interactive className="flex h-full items-start gap-4 p-5">
+          <Panel interactive className="flex h-full items-start gap-3 p-4 lg:gap-4 lg:p-5">
             <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-[#001314]">
               <PlatformIcon platform={l.platform} />
             </span>

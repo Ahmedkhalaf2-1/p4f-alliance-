@@ -1,4 +1,5 @@
-import { ChartNoAxesColumnIncreasing, Layers, Users } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Layers, Shield, Users, Zap } from "lucide-react";
+import { Bi } from "@/components/site/LangScope";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/components/ui/cn";
 import { CountUp } from "./CountUp";
@@ -12,7 +13,7 @@ function ShieldStar({ className }: { className?: string }) {
   );
 }
 
-export type Stat = { key: string; value: string; label: string; title?: string };
+export type Stat = { key: string; value: string; label: string; labelAr?: string; title?: string };
 
 const ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
   power: Layers,
@@ -21,11 +22,53 @@ const ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidt
   average: ChartNoAxesColumnIncreasing,
 };
 
-/** Four-up statistics strip under the hero (2×2 on mobile) with counters on first view. */
+const M_ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = { power: Zap, members: Users, level: Shield };
+
+/** Phones and tablets: one compact three-up panel (power, members, level); average power as a quiet line below. */
+function MobileStats({ stats }: { stats: Stat[] }) {
+  const main = stats.filter((s) => s.key in M_ICONS);
+  const avg = stats.find((s) => s.key === "average");
+  if (!main.length && !avg) return null;
+  return (
+    <section aria-label="Alliance statistics" className="ar-rtl px-4 sm:px-6 lg:hidden">
+      {main.length > 0 && (
+        <dl className="grid rounded-[14px] border border-[#203d49] bg-[linear-gradient(120deg,#102b37,#0a1b27)] py-3.5" style={{ gridTemplateColumns: `repeat(${main.length}, minmax(0, 1fr))` }}>
+          {main.map((s) => {
+            const Icon = M_ICONS[s.key];
+            return (
+              <div key={s.key} title={s.title} className="flex min-w-0 flex-col-reverse items-center border-e border-[#27414c] px-1 text-center last:border-e-0">
+                <dt className="mt-1 text-[11px] leading-tight text-[#a6b9c5]">
+                  <Bi as="span" en={s.label} ar={s.labelAr} />
+                </dt>
+                <dd className="flex items-center justify-center gap-1 text-[1.06rem] leading-none font-extrabold text-white tabular-nums" dir="ltr">
+                  <Icon className="size-4 shrink-0 text-accent" strokeWidth={1.9} aria-hidden />
+                  {s.value}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+      {avg && (
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted" title={avg.title}>
+          <ChartNoAxesColumnIncreasing className="size-3.5 text-accent" aria-hidden />
+          <Bi as="span" en={avg.label} ar={avg.labelAr} />
+          <b className="font-bold text-text tabular-nums" dir="ltr">
+            {avg.value}
+          </b>
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Four-up statistics strip under the hero with counters on first view (desktop); compact panel on mobile. */
 export function StatsStrip({ stats }: { stats: Stat[] }) {
   if (!stats.length) return null;
   return (
-    <section aria-label="Alliance statistics" className="relative border-y border-metal bg-bg-2">
+    <>
+    <MobileStats stats={stats} />
+    <section aria-label="Alliance statistics" className="relative hidden border-y border-metal bg-bg-2 lg:block">
       <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgb(0_229_212/0.5),transparent)]" />
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_120%_at_50%_0%,rgb(0_229_212/0.06),transparent_70%)]" />
       <Container className="relative">
@@ -52,7 +95,9 @@ export function StatsStrip({ stats }: { stats: Stat[] }) {
                   <dd className="font-display text-[1.5rem] leading-none font-extrabold tracking-tight text-white sm:text-[2.2rem]">
                     <CountUp value={s.value} />
                   </dd>
-                  <dt className="mt-1.5 text-[0.8rem] font-semibold tracking-wide text-muted uppercase sm:text-sm">{s.label}</dt>
+                  <dt className="mt-1.5 text-[0.8rem] font-semibold tracking-wide text-muted uppercase sm:text-sm">
+                    <Bi as="span" en={s.label} ar={s.labelAr} />
+                  </dt>
                 </div>
               </div>
             );
@@ -60,5 +105,6 @@ export function StatsStrip({ stats }: { stats: Stat[] }) {
         </dl>
       </Container>
     </section>
+    </>
   );
 }

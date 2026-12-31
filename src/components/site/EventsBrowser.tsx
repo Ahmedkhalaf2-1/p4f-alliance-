@@ -19,7 +19,7 @@ export function EventsBrowser({ guides }: { guides: BrowserGuide[] }) {
   const list = f === "all" ? guides : guides.filter((g) => categoriesFor(g.slug).includes(f));
   return (
     <div>
-      <div role="radiogroup" aria-label={lang === "ar" ? "فلتر الإيفنتات" : "Filter events"} className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <div role="radiogroup" aria-label={lang === "ar" ? "فلتر الإيفنتات" : "Filter events"} dir={lang === "ar" ? "rtl" : "ltr"} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 lg:mb-5">
         {FILTERS.map((k) => {
           const n = count(k);
           if (k !== "all" && n === 0) return null;
@@ -45,7 +45,7 @@ export function EventsBrowser({ guides }: { guides: BrowserGuide[] }) {
       <p className="sr-only" aria-live="polite">
         {list.length} events
       </p>
-      <div key={f} className="roster-in grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div key={f} dir={lang === "ar" ? "rtl" : "ltr"} className="roster-in grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         {list.map((g, i) => (
           <EventCard
             key={g.id}

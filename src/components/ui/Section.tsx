@@ -8,10 +8,10 @@ type SectionProps = {
   children: React.ReactNode;
 };
 
-/** Vertical rhythm wrapper: compact 24–40px mobile, 40–64px desktop. */
+/** Vertical rhythm wrapper: 24px between sections on phones, 40px on tablets, 88px on desktop. */
 export function Section({ id, className, containerClassName, children }: SectionProps) {
   return (
-    <section id={id} className={cn("relative py-6 sm:py-9 lg:py-11", className)}>
+    <section id={id} className={cn("relative py-3 sm:py-5 lg:py-11", className)}>
       <Container className={containerClassName}>{children}</Container>
     </section>
   );

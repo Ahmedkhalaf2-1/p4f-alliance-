@@ -30,7 +30,7 @@ export default async function RankingsPage() {
   return (
     <>
       <BannerHero title="Alliance Rankings" titleAr="ترتيب التحالفات" image={firstAsset(BANNERS.rankings)} position="75% 40%" />
-      <Section className="pt-2 sm:pt-3">
+      <Section className="pt-1 sm:pt-3">
         {rows.length ? (
           <>
             <RankingsBoard rows={board} napConfigured={nap.length > 0} />
