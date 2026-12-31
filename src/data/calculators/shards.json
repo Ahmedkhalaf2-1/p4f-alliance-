@@ -1,0 +1,43 @@
+{
+ "source": "https://lojwiki.com/calculator/shards/",
+ "data": {
+  "recruit": 10,
+  "steps": [
+   1,
+   1,
+   2,
+   2,
+   2,
+   2,
+   5,
+   5,
+   5,
+   5,
+   5,
+   15,
+   15,
+   15,
+   15,
+   15,
+   15,
+   40,
+   40,
+   40,
+   40,
+   40,
+   40,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "starSteps": 6,
+  "excludeUniversal": [
+   "phoenix",
+   "tyronn"
+  ]
+ }
+}

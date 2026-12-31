@@ -1,0 +1,140 @@
+{
+ "source": "https://lojwiki.com/calculator/stamina/",
+ "data": {
+  "flasks": [
+   {
+    "key": "i10101",
+    "stamina": 10
+   },
+   {
+    "key": "i10102",
+    "stamina": 50
+   },
+   {
+    "key": "i10103",
+    "stamina": 150
+   },
+   {
+    "key": "i10104",
+    "stamina": 300
+   },
+   {
+    "key": "i10105",
+    "stamina": 50
+   }
+  ],
+  "max": 400,
+  "secs": 150,
+  "per": 1,
+  "hunts": [
+   {
+    "label": "Ace Warden · Defeat Wild Monsters",
+    "beast": 180000,
+    "fugitive": [
+     [
+      1,
+      30,
+      60000
+     ]
+    ],
+    "en": false
+   },
+   {
+    "label": "Festivals · Threat Suppression",
+    "beast": 36000,
+    "fugitive": [
+     [
+      1,
+      30,
+      11880
+     ]
+    ],
+    "en": false
+   },
+   {
+    "label": "Supreme Honor · Tactical Drill",
+    "beast": 90000,
+    "fugitive": [
+     [
+      1,
+      10,
+      27000
+     ],
+     [
+      11,
+      15,
+      29250
+     ],
+     [
+      16,
+      20,
+      31500
+     ],
+     [
+      21,
+      25,
+      33750
+     ],
+     [
+      26,
+      30,
+      36000
+     ]
+    ],
+    "en": false
+   },
+   {
+    "label": "Dreadwaker Prep · Combat Drill",
+    "beast": 90000,
+    "fugitive": [
+     [
+      1,
+      10,
+      27000
+     ],
+     [
+      11,
+      15,
+      29250
+     ],
+     [
+      16,
+      20,
+      31500
+     ],
+     [
+      21,
+      25,
+      33750
+     ],
+     [
+      26,
+      30,
+      36000
+     ]
+    ],
+    "en": false
+   },
+   {
+    "label": "Threat Suppression",
+    "beast": 15,
+    "fugitive": [
+     [
+      1,
+      30,
+      5
+     ]
+    ],
+    "en": false
+   },
+   {
+    "label": "Beginner's Tournament · Field Rally",
+    "beast": 30000,
+    "fugitive": null,
+    "en": false
+   }
+  ],
+  "beast": 50,
+  "fugitive": 20
+ }
+}

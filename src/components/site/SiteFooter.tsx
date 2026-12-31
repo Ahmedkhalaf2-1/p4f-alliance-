@@ -10,10 +10,10 @@ import { BackToTop } from "./BackToTop";
 type FooterGuide = { slug: string; title: string; titleAr: string | null };
 
 const TOOLS = [
-  { href: "/tools#gorilla", en: "Gorilla calculator", ar: "حاسبة الغوريلا" },
-  { href: "/tools#formation", en: "Formation calculator", ar: "حاسبة التشكيلة" },
-  { href: "/tools#compare", en: "Power comparison", ar: "مقارنة القوة" },
-  { href: "/tools#time", en: "Server time converter", ar: "تحويل وقت السيرفر" },
+  { href: "/tools?tool=gorilla", en: "Gorilla calculator", ar: "حاسبة الغوريلا" },
+  { href: "/tools?tool=formation", en: "Formation calculator", ar: "حاسبة التشكيلة" },
+  { href: "/tools?tool=compare", en: "Power comparison", ar: "مقارنة القوة" },
+  { href: "/tools?tool=time", en: "Server time converter", ar: "تحويل وقت السيرفر" },
 ];
 
 function Col({ title, titleAr, children }: { title: string; titleAr: string; children: React.ReactNode }) {

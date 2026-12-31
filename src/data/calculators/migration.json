@@ -1,0 +1,150 @@
+{
+ "source": "https://lojwiki.com/calculator/migration/",
+ "data": {
+  "bands": [
+   [
+    0,
+    499,
+    1
+   ],
+   [
+    500,
+    999,
+    2
+   ],
+   [
+    1000,
+    1499,
+    3
+   ],
+   [
+    1500,
+    1999,
+    4
+   ],
+   [
+    2000,
+    2499,
+    5
+   ],
+   [
+    2500,
+    2999,
+    6
+   ],
+   [
+    3000,
+    3499,
+    7
+   ],
+   [
+    3500,
+    3999,
+    8
+   ],
+   [
+    4000,
+    4499,
+    9
+   ],
+   [
+    4500,
+    4999,
+    10
+   ],
+   [
+    5000,
+    5499,
+    12
+   ],
+   [
+    5500,
+    5999,
+    14
+   ],
+   [
+    6000,
+    6499,
+    16
+   ],
+   [
+    6500,
+    6999,
+    18
+   ],
+   [
+    7000,
+    7499,
+    20
+   ],
+   [
+    7500,
+    7999,
+    24
+   ],
+   [
+    8000,
+    8499,
+    28
+   ],
+   [
+    8500,
+    8999,
+    32
+   ],
+   [
+    9000,
+    9499,
+    36
+   ],
+   [
+    9500,
+    9999,
+    40
+   ],
+   [
+    10000,
+    10000,
+    45
+   ]
+  ],
+  "packs": [
+   {
+    "name": "Migration Permit Pack I",
+    "permits": 1,
+    "cost": 4.99,
+    "price": "USD 4.99",
+    "limit": 1
+   },
+   {
+    "name": "Migration Permit Pack II",
+    "permits": 2,
+    "cost": 9.99,
+    "price": "USD 9.99",
+    "limit": 1
+   },
+   {
+    "name": "Migration Permit Pack III",
+    "permits": 3,
+    "cost": 19.99,
+    "price": "USD 19.99",
+    "limit": 1
+   },
+   {
+    "name": "Migration Permit Pack IV",
+    "permits": 4,
+    "cost": 49.99,
+    "price": "USD 49.99",
+    "limit": 1
+   },
+   {
+    "name": "Migration Permit Pack V",
+    "permits": 5,
+    "cost": 99.99,
+    "price": "USD 99.99",
+    "limit": 10
+   }
+  ],
+  "currency": "USD"
+ }
+}

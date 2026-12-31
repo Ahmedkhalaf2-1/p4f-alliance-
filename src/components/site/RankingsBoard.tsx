@@ -194,7 +194,7 @@ export function RankingsBoard({ rows, napConfigured }: { rows: BoardRanking[]; n
             className="h-12 w-full rounded-lg border border-metal-2 bg-surface/60 ps-12 pe-4 text-[1rem] text-text placeholder:text-muted focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
-        <Link href="/tools#compare" className="press inline-flex h-12 flex-1 items-center justify-center gap-2.5 rounded-lg border border-accent/45 bg-accent/[0.07] px-4 font-display font-bold whitespace-nowrap text-accent hover:bg-accent/15 sm:flex-none">
+        <Link href="/tools?tool=compare" className="press inline-flex h-12 flex-1 items-center justify-center gap-2.5 rounded-lg border border-accent/45 bg-accent/[0.07] px-4 font-display font-bold whitespace-nowrap text-accent hover:bg-accent/15 sm:flex-none">
           <ArrowLeftRight className="size-5" /> {t.compare}
         </Link>
         <SortSelect value={sort} onChange={setSort} labels={t.sorts} />
